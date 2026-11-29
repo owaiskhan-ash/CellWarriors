@@ -10,6 +10,16 @@ import {
 } from "react";
 import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { isHeard, markListened } from "@/lib/space/listened";
+import {
+  ensureNotificationPermission,
+  holdWakeLock,
+  setActionHandlers,
+  setMetadata,
+  setPlaybackState,
+  setPositionState,
+  type MediaAction,
+} from "@/lib/space/mediaSession";
+import type { ActionHandler } from "@erafx-tech/capacitor-media-session-capacitor6";
 import { asset } from "@/lib/utils";
 
 /**
@@ -392,108 +402,101 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- the system media player: lock screen, notification, headset keys ---- */
   // Every normal media app publishes what it is playing so the OS can show a
   // notification, a lock screen card, and take play/pause from headphones and
-  // car controls. This is that contract. It is a no-op where unsupported.
+  // car controls. This is that contract, through one bridge that knows the
+  // difference between a browser and an Android WebView. Doors close on
+  // unmount so a stale chapter can never answer a headset button.
   useEffect(() => {
-    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
-    if (!ms) return;
-
     const chapter =
       series.chapterList.find((c) => c.number === chapterNumber) ??
       series.chapterList[0];
 
-    try {
-      ms.metadata = new MediaMetadata({
-        title: chapter.title,
-        artist: series.title,
-        album: "The Pause",
-        artwork: [
-          { src: asset(series.still(chapter.number)), sizes: "1376x774", type: "image/jpeg" },
-          { src: asset(series.cover), sizes: "1024x1024", type: "image/jpeg" },
-        ],
-      });
-    } catch {
-      /* MediaMetadata missing on old engines, the rest still works */
-    }
+    void setMetadata({
+      title: chapter.title,
+      artist: series.title,
+      album: "The Pause",
+      artwork: [
+        {
+          src: new URL(asset(series.still(chapter.number)), window.location.href).href,
+          sizes: "1376x774",
+          type: "image/jpeg",
+        },
+        {
+          src: new URL(asset(series.cover), window.location.href).href,
+          sizes: "1024x1024",
+          type: "image/jpeg",
+        },
+      ],
+    });
 
-    const seekBy = (delta: number) => {
+    const seekTo = (seconds: number) => {
       const a = audioRef.current;
-      if (!a) return;
-      a.currentTime = Math.max(
-        0,
-        Math.min(a.duration || 0, (a.currentTime || 0) + delta)
-      );
+      if (!a || !isFinite(seconds)) return;
+      a.currentTime = Math.max(0, Math.min(a.duration || 0, seconds));
       setElapsed(a.currentTime);
     };
 
     const next = series.chapterList.find((c) => c.number === chapterNumber + 1);
     const prev = series.chapterList.find((c) => c.number === chapterNumber - 1);
 
-    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-      ["play", () => play()],
-      ["pause", () => pause()],
-      ["seekbackward", () => seekBy(-15)],
-      ["seekforward", () => seekBy(15)],
-      [
-        "seekto",
-        (d) => {
-          const a = audioRef.current;
-          if (a && typeof d.seekTime === "number") {
-            a.currentTime = d.seekTime;
-            setElapsed(a.currentTime);
-          }
-        },
-      ],
-    ];
-    if (next)
-      handlers.push([
-        "nexttrack",
-        () => selectSeriesChapter(series.id, next.number, true),
-      ]);
-    if (prev)
-      handlers.push([
-        "previoustrack",
-        () => selectSeriesChapter(series.id, prev.number, true),
-      ]);
+    const handlers: Partial<Record<MediaAction, (d: { seekTime?: number | null }) => void>> = {
+      play: () => play(),
+      pause: () => pause(),
+      stop: () => pause(),
+      seekbackward: () => seekTo((audioRef.current?.currentTime || 0) - 15),
+      seekforward: () => seekTo((audioRef.current?.currentTime || 0) + 15),
+      seekto: (d) => {
+        if (typeof d.seekTime === "number") seekTo(d.seekTime);
+      },
+    };
+    if (next) handlers.nexttrack = () => selectSeriesChapter(series.id, next.number, true);
+    if (prev) handlers.previoustrack = () => selectSeriesChapter(series.id, prev.number, true);
 
-    for (const [action, fn] of handlers) {
-      try {
-        ms.setActionHandler(action, fn);
-      } catch {
-        /* action not supported here */
-      }
-    }
+    void setActionHandlers(
+      Object.fromEntries(
+        Object.keys(handlers).map((k) => [k, handlers[k as MediaAction] ?? null])
+      ) as Partial<Record<MediaAction, ActionHandler | null>>
+    );
 
     return () => {
-      for (const [action] of handlers) {
-        try {
-          ms.setActionHandler(action, null);
-        } catch {
-          /* ignore */
-        }
-      }
+      void setActionHandlers({
+        play: null,
+        pause: null,
+        stop: null,
+        seekbackward: null,
+        seekforward: null,
+        seekto: null,
+        nexttrack: null,
+        previoustrack: null,
+      });
     };
   }, [series, chapterNumber, play, pause, selectSeriesChapter]);
 
   // playback state drives whether the OS shows a pause or a play control
   useEffect(() => {
-    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
-    if (ms) ms.playbackState = playing ? "playing" : "paused";
+    void setPlaybackState(playing ? "playing" : "paused");
+  }, [playing]);
+
+  // the first time playback starts, ask for the notification permission that
+  // Android 13 onwards requires. The player is useless without it.
+  const askedPermission = useRef(false);
+  useEffect(() => {
+    if (!playing || askedPermission.current) return;
+    askedPermission.current = true;
+    void ensureNotificationPermission();
+  }, [playing]);
+
+  // keep the screen on while a chapter is running, let it sleep when not
+  useEffect(() => {
+    void holdWakeLock(playing);
+    return () => {
+      void holdWakeLock(false);
+    };
   }, [playing]);
 
   // the scrubber in the notification should track the real position
   useEffect(() => {
-    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
-    if (!ms || typeof ms.setPositionState !== "function") return;
     if (!duration || !isFinite(duration) || duration <= 0) return;
-    try {
-      ms.setPositionState({
-        duration,
-        playbackRate: 1,
-        position: Math.min(Math.max(elapsed, 0), duration),
-      });
-    } catch {
-      /* throws if the position is out of range mid-seek */
-    }
+    void setPositionState({ duration, position: elapsed, playbackRate: 1 });
   }, [elapsed, duration]);
 
   const timeValue = useMemo<TimeState>(
