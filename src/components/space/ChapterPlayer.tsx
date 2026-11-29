@@ -312,43 +312,6 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           </div>
         </LiquidGlass>
 
-        {/* full script, rolls with the audio */}
-        <LiquidGlass
-          material="clear"
-          appearance="dark"
-          refraction={16}
-          bezel={22}
-          blur={1}
-          className="lg-rim animate-rise-late rounded-[26px] p-5 sm:p-6"
-          aria-label="Chapter script"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
-              Script
-            </h2>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-white/30">
-              {chapter.cues.length} lines
-            </span>
-          </div>
-          <ol className="m-0 flex max-h-[280px] list-none flex-col gap-2 overflow-y-auto p-0 pr-1">
-            {chapter.cues.map((cue, i) => (
-              <li
-                key={i}
-                data-active={i === activeCue ? "true" : undefined}
-                className={cn(
-                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-all duration-500",
-                  i === activeCue
-                    ? "bg-white/[0.08] text-white"
-                    : i < activeCue
-                      ? "text-white/20"
-                      : "text-white/35"
-                )}
-              >
-                {cue.text}
-              </li>
-            ))}
-          </ol>
-        </LiquidGlass>
       </main>
     </div>
   );

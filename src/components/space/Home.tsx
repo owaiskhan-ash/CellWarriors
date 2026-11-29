@@ -114,7 +114,13 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
                       onClick={() => onOpen(ch.number)}
                       className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors duration-200 hover:bg-white/[0.06]"
                     >
-                      <span className="w-7 shrink-0 text-center text-[13px] font-medium tabular-nums text-white/35">
+                      <img
+                        src={`/space/ch${ch.number}.jpg`}
+                        alt=""
+                        loading="lazy"
+                        className="h-12 w-[76px] shrink-0 rounded-xl border border-white/[0.10] object-cover shadow-[0_12px_24px_-14px_rgba(0,0,0,0.95)]"
+                      />
+                      <span className="w-6 shrink-0 text-center text-[12px] font-medium tabular-nums text-white/30">
                         {String(ch.number).padStart(2, "0")}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
