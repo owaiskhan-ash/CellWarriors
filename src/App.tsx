@@ -6,7 +6,8 @@ import { PlayerProvider } from "@/components/space/PlayerProvider";
 
 export default function App() {
   // null = home. Playback itself lives in the provider, so leaving a chapter
-  // screen does not stop the audio.
+  // screen does not stop the audio. Only The Sun is written for now, so a
+  // chapter number is still enough to open it.
   const [chapter, setChapter] = useState<number | null>(null);
 
   return (

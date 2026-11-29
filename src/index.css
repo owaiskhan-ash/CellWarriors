@@ -44,6 +44,10 @@ body {
  */
 .lg-rim {
   position: relative;
+  /* keep the glass layers (z-index: -1) above this element's own background
+   * but below its content — without a stacking context they can vanish behind
+   * a full-bleed child image */
+  isolation: isolate;
 }
 
 .lg-rim::after {
