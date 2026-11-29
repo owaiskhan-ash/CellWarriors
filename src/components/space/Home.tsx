@@ -22,6 +22,7 @@ function SeriesCard({
   onOpen: (id: string) => void;
   delay: string;
 }) {
+  // a locked series is still worth opening: its page lists what is coming
   const open = !series.locked;
 
   return (
@@ -44,14 +45,13 @@ function SeriesCard({
     >
       <button
         type="button"
-        disabled={series.locked}
-        onClick={() => open && onOpen(series.id)}
+        onClick={() => onOpen(series.id)}
         aria-label={
           open
             ? `Open ${series.title}`
             : `${series.title}, locked, ${series.coming}`
         }
-        className={open ? "cursor-pointer" : "cursor-not-allowed"}
+        className="cursor-pointer"
       >
         <span className="relative block aspect-[4/5] w-full">
           <img
@@ -129,8 +129,16 @@ function SeriesCard({
 // home
 // --------------------------------------------------------------------------
 
+function SeriesCardWithCount(props: {
+  series: SeriesMeta;
+  onOpen: (id: string) => void;
+  delay: string;
+}) {
+  const { count } = useListened(props.series.id);
+  return <SeriesCard {...props} progress={count} />;
+}
+
 export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
-  const { listened } = useListened();
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
@@ -159,12 +167,9 @@ export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {SERIES_LIST.map((series, i) => (
-              <SeriesCard
+              <SeriesCardWithCount
                 key={series.id}
                 series={series}
-                progress={
-                  listened.filter((n) => n <= series.chapterList.length).length
-                }
                 onOpen={onOpenSeries}
                 delay={i === 0 ? "animate-rise" : "animate-rise-late"}
               />

@@ -7,24 +7,37 @@ import { useCallback, useEffect, useState } from "react";
  */
 
 const KEY = "pause.listened";
+/**
+ * Listened marks are kept per series, as "series:chapter". Older builds stored
+ * a bare list of chapter numbers before there was more than one series; those
+ * entries are read as The Sun, which is what they were.
+ */
+const LEGACY_SERIES = "sun";
 /** how far through counts as heard, as a fraction of the duration */
 const HEARD_AT = 0.9;
 /** …or this many seconds from the end, whichever comes first */
 const HEARD_TAIL = 45;
 
-function read(): number[] {
+export const mark = (seriesId: string, n: number) => `${seriesId}:${n}`;
+
+function read(): string[] {
   try {
     const raw = localStorage.getItem(KEY);
     const v = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(v) ? v.filter((n) => typeof n === "number") : [];
+    if (!Array.isArray(v)) return [];
+    return v.flatMap((x) => {
+      if (typeof x === "string") return [x];
+      if (typeof x === "number") return [mark(LEGACY_SERIES, x)];
+      return [];
+    });
   } catch {
     return [];
   }
 }
 
-function write(numbers: number[]): void {
+function write(keys: string[]): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(numbers));
+    localStorage.setItem(KEY, JSON.stringify(keys));
   } catch {
     /* storage blocked, still fine in memory */
   }
@@ -37,26 +50,28 @@ export const isHeard = (elapsed: number, duration: number): boolean => {
 };
 
 /** Shared list, so every mounted view sees the same marks. */
-let cache: number[] = typeof window === "undefined" ? [] : read();
-const listeners = new Set<(v: number[]) => void>();
+let cache: string[] = typeof window === "undefined" ? [] : read();
+const listeners = new Set<(v: string[]) => void>();
 
-function publish(next: number[]): void {
+function publish(next: string[]): void {
   cache = next;
   write(next);
   listeners.forEach((fn) => fn(next));
 }
 
-export function markListened(chapterNumber: number): void {
-  if (cache.includes(chapterNumber)) return;
-  publish([...cache, chapterNumber].sort((a, b) => a - b));
+export function markListened(seriesId: string, chapterNumber: number): void {
+  const key = mark(seriesId, chapterNumber);
+  if (cache.includes(key)) return;
+  publish([...cache, key].sort());
 }
 
-export function useListened(): {
-  listened: number[];
+export function useListened(seriesId: string): {
+  /** how many chapters of this series have been heard through */
+  count: number;
   isListened: (n: number) => boolean;
   mark: (n: number) => void;
 } {
-  const [listened, setListened] = useState<number[]>(cache);
+  const [listened, setListened] = useState<string[]>(cache);
 
   useEffect(() => {
     // pick up changes made before this view mounted
@@ -68,9 +83,15 @@ export function useListened(): {
   }, []);
 
   const isListened = useCallback(
-    (n: number) => listened.includes(n),
-    [listened]
+    (n: number) => listened.includes(mark(seriesId, n)),
+    [listened, seriesId]
   );
 
-  return { listened, isListened, mark: markListened };
+  const count = listened.filter((k) => k.startsWith(`${seriesId}:`)).length;
+
+  return {
+    count,
+    isListened,
+    mark: useCallback((n: number) => markListened(seriesId, n), [seriesId]),
+  };
 }
