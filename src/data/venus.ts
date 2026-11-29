@@ -8,7 +8,7 @@ const v1: Chapter = {
   slug: "the-morning-star",
   number: 1,
   title: "The Morning Star",
-  minutes: "5 min",
+  minutes: "3 min",
   cues: [
     { text: "There is a light in the evening sky that is not a star, and it is the brightest thing up there after the Moon. Sometimes it appears after sunset. Sometimes, months later, it appears before dawn." },
     { text: "For most of history these were thought to be two different objects, and they were given two names. The evening one and the morning one. It took a long time to understand that they are the same world, seen from two sides of its orbit." },
@@ -27,7 +27,7 @@ const v2: Chapter = {
   slug: "the-pale-yellow-world",
   number: 2,
   title: "The Pale Yellow World",
-  minutes: "5 min",
+  minutes: "3 min",
   cues: [
     { text: "When we picture the planets, we picture them from a distance, and from a distance Venus is easy to draw. It is almost entirely white." },
     { text: "That white is cloud, and the cloud never breaks. There is no clear sky anywhere on the planet, in any season, at any latitude. A surface that has never been seen from outside." },
@@ -50,7 +50,7 @@ const v3: Chapter = {
   slug: "the-runaway-greenhouse",
   number: 3,
   title: "The Runaway Greenhouse",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "The Earth keeps warm because of a blanket. Certain gases in the atmosphere let the Sun's light through, which is a short, energetic kind of light, but they absorb the longer, weaker light that the ground gives back." },
     { text: "That is the greenhouse effect. It is not a mistake or a side effect. It is the reason the Earth does not freeze, and without it our planet would be about thirty degrees colder than it is." },
@@ -73,7 +73,7 @@ const v4: Chapter = {
   slug: "the-ground-that-melts-lead",
   number: 4,
   title: "The Ground That Melts Lead",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "The surface of Venus has been seen by robot eyes, and only a handful of times. The first pictures came back in the nineteen seventies, from landers that lasted one hour and then stopped talking." },
     { text: "What those pictures showed was rock. Flat, broken slabs and scattered stones, in a low light the colour of an old photograph. The sky was orange, and the horizon was close, because of the density of the air." },
@@ -97,7 +97,7 @@ const v5: Chapter = {
   slug: "the-night-side",
   number: 5,
   title: "The Night Side",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "The night side of Venus has a sky that does not go dark. The atmosphere is so thick and so reflective that light is scattered all the way around the planet, and the surface stays in a dim orange twilight even at midnight." },
     { text: "There is also heat. The rocks are hot enough to glow faintly in infrared, and some instruments can see that glow through the cloud, from orbit, on the side facing away from the Sun." },
@@ -121,7 +121,7 @@ const v6: Chapter = {
   slug: "the-missions",
   number: 6,
   title: "The Missions",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "The exploration of Venus has been an exercise in building things that survive very briefly. More machines have been sent there than to any other planet, and most of them died within hours of arriving." },
     { text: "The first attempts were Soviet, and the first several failed. The landers were crushed or overheated before reaching the ground, or the communication failed, and the mission left nothing behind but a lesson." },
@@ -145,7 +145,7 @@ const v7: Chapter = {
   slug: "the-lost-water",
   number: 7,
   title: "The Lost Water",
-  minutes: "5 min",
+  minutes: "3 min",
   cues: [
     { text: "The question that matters most about Venus is simple. Did it ever have water, and if it did, where did the water go?" },
     { text: "The evidence is indirect, but it is suggestive. The atmosphere has a strange ratio of two kinds of hydrogen, one heavier than the other, which is what you would expect if a great deal of ordinary water had been lost to space over time." },
@@ -169,7 +169,7 @@ const v8: Chapter = {
   slug: "the-slow-spin",
   number: 8,
   title: "The Slow Spin",
-  minutes: "5 min",
+  minutes: "3 min",
   cues: [
     { text: "Venus takes two hundred and forty three Earth days to turn once on its axis. It takes two hundred and twenty five to go around the Sun. A day there is longer than a year, which is a sentence that does not quite fit in the head." },
     { text: "It is also turning the wrong way. Compared with the other planets, it rotates backwards, so that if you could stand on the surface and see the Sun through the cloud, it would rise in the west and set in the east." },
@@ -193,7 +193,7 @@ const v9: Chapter = {
   slug: "the-warning",
   number: 9,
   title: "The Warning",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "Venus is the only planet in the solar system that can be described, without exaggeration, as a warning. It is not a threat to us. It is a demonstration of something that could happen to a world." },
     { text: "The demonstration is this. Two planets, made of similar material, at similar distances from a similar star, ended up in completely different states. One has oceans and forests. The other has an atmosphere of carbon dioxide and a surface that glows." },
@@ -217,7 +217,7 @@ const v10: Chapter = {
   slug: "the-next-venus",
   number: 10,
   title: "The Next Venus",
-  minutes: "5 min",
+  minutes: "4 min",
   cues: [
     { text: "We have now found thousands of planets around other stars, and the ones that are closest in size to the Earth are the ones that interest us most. Trouble is, a great many of them sit at just the kind of distance where Venus sits." },
     { text: "When astronomers talk about the habitable zone, they mean the range of distances where a planet could have liquid water on its surface. Venus is outside that range now, because of its atmosphere, not because of its position." },
