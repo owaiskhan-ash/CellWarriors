@@ -1,7 +1,9 @@
 {
-  "appId": "com.still.space",
-  "appName": "Still",
+  "appId": "com.thepause.app",
+  "appName": "The Pause",
   "webDir": "dist",
   "bundledWebRuntime": false,
-  "server": { "androidScheme": "https" }
+  "server": {
+    "androidScheme": "https"
+  }
 }

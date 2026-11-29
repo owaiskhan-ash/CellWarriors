@@ -1,9 +1,9 @@
 {
-  "name": "still-sleep",
+  "name": "the-pause",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Still \u2014 a calm liquid-glass sleep player (React + TS + Tailwind, shadcn structure)",
+  "description": "The Pause \u2014 a calm space documentary player",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc -b && vite build",

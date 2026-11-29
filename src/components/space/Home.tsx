@@ -3,6 +3,8 @@ import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { ArrowRight, Play, Sparkles } from "lucide-react";
 
+const TAGLINE = "Press play. The world can wait.";
+
 const chapterMinutes = (slugKey: string) => {
   const a = CHAPTER_AUDIO[slugKey];
   if (!a) return "soon";
@@ -23,7 +25,7 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
         <header className="flex items-center justify-between gap-4">
           <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.26em] text-white drop-shadow-[0_1px_14px_rgba(0,0,0,0.5)]">
             <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#ffd9a8)] shadow-[0_0_16px_rgba(255,214,150,0.9)]" />
-            still
+            The Pause
           </span>
           <span className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 backdrop-blur-md">
             Space · Series {hasAudio}/{CHAPTERS.length} voiced
@@ -143,7 +145,7 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
         </section>
 
         <p className="mt-auto text-center text-[11px] uppercase tracking-[0.2em] text-white/30">
-          Put on headphones. Turn the lights down.
+          {TAGLINE}
         </p>
       </main>
     </div>

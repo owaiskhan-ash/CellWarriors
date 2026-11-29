@@ -13,7 +13,7 @@ import {
 import { CHAPTERS } from "@/data/chapters";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
-import { GlassCircle, GlassPlayButton } from "@/components/still/GlassCircle";
+import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
 import { usePlayer } from "@/components/space/PlayerProvider";
 import { cn } from "@/lib/utils";

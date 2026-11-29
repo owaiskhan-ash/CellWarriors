@@ -41,6 +41,28 @@ interface PlayerState {
 
 const Ctx = createContext<PlayerState | null>(null);
 
+/** Where the listener was, so a refresh resumes instead of restarting. */
+const SAVE_KEY = "pause.position";
+const SAVE_EVERY_MS = 2000;
+
+interface SavedPosition {
+  chapterNumber: number;
+  seconds: number;
+  bedOn?: boolean;
+}
+
+function readSaved(): SavedPosition | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as SavedPosition;
+    if (typeof v.chapterNumber !== "number" || typeof v.seconds !== "number") return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+
 export function usePlayer(): PlayerState {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("usePlayer must be used inside <PlayerProvider>");
@@ -51,7 +73,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const bedRef = useRef<HTMLAudioElement | null>(null);
 
-  const [chapterNumber, setChapterNumber] = useState(1);
+  const restored = useRef<SavedPosition | null>(readSaved());
+  const [chapterNumber, setChapterNumber] = useState(
+    () => restored.current?.chapterNumber ?? 1
+  );
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -59,13 +84,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
   const [endAction, setEndActionState] = useState<EndAction>(() => {
-    const v = localStorage.getItem("still.endAction");
+    const v = localStorage.getItem("pause.endAction");
     return v === "repeat" || v === "stop" ? v : "next";
   });
 
   const setEndAction = useCallback((v: EndAction) => {
     setEndActionState(v);
-    localStorage.setItem("still.endAction", v);
+    localStorage.setItem("pause.endAction", v);
   }, []);
 
   const hasAudio = Boolean(CHAPTER_AUDIO[`ch${chapterNumber}`]);
@@ -79,7 +104,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audioRef.current = a;
 
     const onTime = () => setElapsed(a.currentTime || 0);
-    const onMeta = () => setDuration(a.duration || CHAPTER_AUDIO[`ch${chapterNumber}`]?.duration || 0);
+    const onMeta = () => {
+      setDuration(a.duration || CHAPTER_AUDIO[`ch${chapterNumber}`]?.duration || 0);
+      // resume where the listener left off, once only
+      const resume = restored.current;
+      if (resume && resume.chapterNumber === chapterNumber && resume.seconds > 1) {
+        a.currentTime = Math.min(resume.seconds, (a.duration || Infinity) - 1);
+        setElapsed(a.currentTime);
+      }
+      restored.current = null;
+    };
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
 
@@ -154,6 +188,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audioRef.current?.play().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterNumber]);
+
+  /* ---- remember the position so a refresh can resume ---- */
+  useEffect(() => {
+    const id = setInterval(() => {
+      const a = audioRef.current;
+      const seconds = a?.currentTime ?? elapsed;
+      try {
+        localStorage.setItem(
+          SAVE_KEY,
+          JSON.stringify({ chapterNumber, seconds, bedOn })
+        );
+      } catch {
+        /* storage full or blocked — playback still works */
+      }
+    }, SAVE_EVERY_MS);
+    return () => clearInterval(id);
+  }, [chapterNumber, elapsed, bedOn]);
 
   /* ---- which script line is live ---- */
   useEffect(() => {

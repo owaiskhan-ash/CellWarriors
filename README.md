@@ -1,8 +1,16 @@
-# Still — The Sun
+# The Pause
 
-A calm space documentary player. Series one, **The Sun**, is ten chapters on
-how our star formed, how it makes light, and what becomes of it — each with its
-own cinematic still, voiced narration, and follow-along script.
+**Press play. The world can wait.**
+
+A calm documentary audio player — a small place to stop moving for a while.
+Series one, **The Sun**, is ten chapters on how our star formed, how it makes
+light, and what becomes of it. Each chapter has its own cinematic still, voiced
+narration, and a follow-along script.
+
+Playback lives above the screen router, so leaving a chapter keeps the audio
+running and a mini player docks at the bottom. Position, chapter and end-of-
+chapter preference are saved to `localStorage`, so a refresh resumes where you
+stopped.
 
 The interface is built on the Apple-Tahoe liquid-glass engine (real SVG-filter
 refraction, not just `backdrop-filter`).
@@ -35,8 +43,13 @@ src/
   components/
     ui/
       apple-tahoe-liquid-glass-button.tsx   LiquidGlass / LiquidGlassButton
-    still/
-      StillPlayer.tsx         the sleep player (cards, mixer, timer)
+    pause/
+      GlassCircle.tsx         CSS-only glass buttons (cheap, for small controls)
+    space/
+      Home.tsx                series card + chapter list
+      ChapterPlayer.tsx       chapter screen (view onto the player provider)
+      PlayerProvider.tsx      audio ownership, persistence, transport
+      MiniPlayer.tsx          sticky bar that keeps audio alive across screens
 public/
   night.jpg                   minimal night backdrop
   audio/                      meadow voice track + rain/waves/wind beds
@@ -49,7 +62,7 @@ The `components.json` alias maps `ui` to `@/components/ui`. shadcn's CLI writes
 primitives there and app code imports them through the alias, so keeping that
 folder in place means any future `npx shadcn@latest add …` drops files exactly
 where the imports expect them — no manual rewiring. Components composed from
-those primitives live outside it (`components/still`) so generated UI never
+those primitives live outside it (`components/space`, `components/pause`) so generated UI never
 collides with product code.
 
 ## Cards
