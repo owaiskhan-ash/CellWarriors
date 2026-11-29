@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Moon, Timer, Rewind, FastForward, Play, Pause, CloudRain, Waves, Wind } from "lucide-react";
-import {
-  LiquidGlass,
-  LiquidGlassButton,
-} from "@/components/ui/apple-tahoe-liquid-glass-button";
+import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
+import { GlassCircle, GlassPlayButton } from "@/components/still/GlassCircle";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------- audio -- */
@@ -196,20 +194,14 @@ export function StillPlayer() {
             still
           </span>
 
-          <LiquidGlassButton
-            size="sm"
-            appearance="dark"
-            refraction={7}
-            bezel={10}
-            blur={1}
-            interactive
+          <GlassCircle
             onClick={cycleTimer}
-            className="lg-rim gap-2 rounded-full px-4 py-2.5 text-[12px] font-medium tracking-wide text-white"
+            className="gap-2 px-4 py-2.5 text-[12px] font-medium tracking-wide"
             aria-label="Sleep timer"
           >
             <Timer className="h-4 w-4 opacity-80" strokeWidth={1.7} />
             {timerLabel}
-          </LiquidGlassButton>
+          </GlassCircle>
         </header>
 
         {/* main player card */}
@@ -289,49 +281,35 @@ export function StillPlayer() {
 
           {/* controls */}
           <div className="mt-6 flex items-center justify-center gap-7 sm:gap-10">
-            <LiquidGlassButton
-              size="icon"
-              appearance="dark"
-              refraction={10}
-              bezel={14}
-              interactive
+            <GlassCircle
               onClick={() => skip(-15)}
               aria-label="Back 15 seconds"
-              className="lg-rim h-[54px] w-[54px] rounded-full text-white"
+              className="h-[54px] w-[54px]"
             >
               <Rewind className="h-[22px] w-[22px]" strokeWidth={1.7} />
-            </LiquidGlassButton>
+            </GlassCircle>
 
-            <LiquidGlassButton
-              size="icon"
-              appearance="light"
-              material="regular"
-              refraction={20}
-              bezel={26}
-              interactive
+            <GlassPlayButton
               onClick={toggle}
               aria-label={playing ? "Pause" : "Play"}
-              className="lg-rim h-[82px] w-[82px] rounded-full border border-white/55 bg-white/90 text-[#17293c] shadow-[0_26px_60px_-22px_rgba(0,0,0,0.9),0_0_40px_-8px_rgba(190,220,255,0.35)] hover:bg-white"
+              className="h-[82px] w-[82px]"
             >
+              {/* explicit colour: the icon must never inherit a light tone on
+                  the light disc (that was the invisible-play bug) */}
               {playing ? (
-                <Pause className="h-8 w-8 fill-current" strokeWidth={0} />
+                <Pause className="h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
               ) : (
-                <Play className="ml-1 h-8 w-8 fill-current" strokeWidth={0} />
+                <Play className="ml-1 h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
               )}
-            </LiquidGlassButton>
+            </GlassPlayButton>
 
-            <LiquidGlassButton
-              size="icon"
-              appearance="dark"
-              refraction={10}
-              bezel={14}
-              interactive
+            <GlassCircle
               onClick={() => skip(15)}
               aria-label="Forward 15 seconds"
-              className="lg-rim h-[54px] w-[54px] rounded-full text-white"
+              className="h-[54px] w-[54px]"
             >
               <FastForward className="h-[22px] w-[22px]" strokeWidth={1.7} />
-            </LiquidGlassButton>
+            </GlassCircle>
           </div>
 
           {/* ambient toggles */}
