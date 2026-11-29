@@ -10,6 +10,7 @@ import {
 } from "react";
 import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { isHeard, markListened } from "@/lib/space/listened";
+import { cachedAudioUrl } from "@/lib/space/offline";
 import {
   ensureNotificationPermission,
   holdWakeLock,
@@ -143,12 +144,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- the audio element follows the selected chapter ---- */
   useEffect(() => {
     if (!hasAudio) return;
-    const a = new Audio(asset(series.track(chapterNumber)));
+    const src = new URL(asset(series.track(chapterNumber)), window.location.href).href;
+    const a = new Audio(src);
     a.dataset.chapter = String(chapterNumber);
     a.dataset.series = series.id;
     a.preload = "metadata";
     a.volume = muted ? 0 : 1;
     audioRef.current = a;
+
+    // a chapter kept on the device plays from that copy, never the network
+    let objectUrl: string | null = null;
+    let disposed = false;
+    void cachedAudioUrl(src).then((blobUrl) => {
+      if (!blobUrl || disposed) return;
+      objectUrl = blobUrl;
+      a.src = blobUrl;
+      a.load();
+    });
 
     // timeupdate fires 4x a second and each one is a full React commit. Cap it
     // to ~8 fps, which is smoother than the progress bar can show anyway, and
@@ -178,9 +190,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.addEventListener("loadedmetadata", onMeta);
 
     return () => {
+      disposed = true;
       a.pause();
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("loadedmetadata", onMeta);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       audioRef.current = null;
       setElapsed(0);
       setActiveCue(-1);
