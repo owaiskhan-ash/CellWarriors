@@ -1,84 +1,48 @@
+<div align="center">
+
 # The Pause
 
 **Press play. The world can wait.**
 
-A calm documentary audio player, a small place to stop moving for a while.
-Series one, **The Sun**, is ten chapters on how our star formed, how it makes
-light, and what becomes of it. Each chapter has its own cinematic still, voiced
-narration, and a follow-along script.
+A calm audio player for space documentaries. Ten chapters on the Sun, voiced and scored for listening in the dark.
 
-Playback lives above the screen router, so leaving a chapter keeps the audio
-running and a mini player docks at the bottom. Position, chapter and end-of-
-chapter preference are saved to `localStorage`, so a refresh resumes where you
-stopped.
+[**Download the Android APK**](https://github.com/owaiskhan-ash/ThePause/releases/latest) · [Source](#run-it) · [Docs](docs/ANDROID.md)
 
-The interface is built on the Apple-Tahoe liquid-glass engine (real SVG-filter
-refraction, not just `backdrop-filter`).
+</div>
 
-```
+---
+
+### What it is
+
+An ambient documentary player for people who cannot sleep, or do not want to think for a while. Series one, **The Sun**, is ten chapters on how a star forms, makes light, and dies. Every chapter has a cinematic still, narrated audio, and a script that scrolls itself as the voice reads.
+
+Offline-first PWA. Also ships as an Android APK.
+
+### Run it
+
+```bash
 npm install
 npm run dev     # http://localhost:5173
-npm run build   # tsc + vite build
+npm run build   # static bundle in dist/
 ```
 
-Android packaging: see [docs/ANDROID.md](docs/ANDROID.md) (`npm run cap:add:android`
-once, then `npm run android:build`).
+### Features
 
-## Stack
+- Ten voiced chapters, each with its own artwork
+- Self-scrolling script that follows the narration
+- Floating mini player that keeps playing while you browse
+- Resume where you stopped, across refreshes
+- Listened tracking per chapter
+- Liquid-glass UI with real SVG refraction
 
-- **Vite + React 18 + TypeScript**
-- **Tailwind CSS v4** (`@tailwindcss/postcss`), shadcn-style CSS variables in
-  `src/index.css`
-- **shadcn structure**: `components.json`, `@/*` path alias, UI primitives in
-  `src/components/ui`
-- `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`
+### Stack
 
-## Layout
+React 18 · TypeScript · Vite · Tailwind CSS v4 · Capacitor (Android)
 
-```
-src/
-  main.tsx / App.tsx          entry and screen switch
-  index.css                   Tailwind v4 + theme tokens + keyframes
-  lib/utils.ts                cn() helper
-  lib/space/listened.ts       which chapters have been heard
-  lib/space/timings.ts        generated cue timings, one row per chapter
-  data/chapters.ts            the ten The Sun scripts
-  data/series.ts              series catalogue (The Sun open, The Earth locked)
-  components/
-    ui/
-      apple-tahoe-liquid-glass-button.tsx   LiquidGlass / LiquidGlassButton
-    pause/
-      GlassCircle.tsx         CSS-only glass buttons (cheap, for small controls)
-    space/
-      Home.tsx                series chooser
-      SeriesPage.tsx          one series and its chapter list
-      ChapterPlayer.tsx       chapter screen (view onto the player provider)
-      PlayerProvider.tsx      audio ownership, persistence, transport
-      MiniPlayer.tsx          floating glass bar that keeps audio alive
-public/
-  space/                      backdrops, ten chapter stills, voiced tracks,
-                              the ambient bed
-  icons/                      app icons at every size
-  brand/                      logo explorations and the icon master
-tools/                        offline asset generators (numpy/scipy)
-```
+### Android
 
-## Why `src/components/ui`
+Push a `v*` tag and GitHub Actions builds, signs and publishes the APK. To build locally, see [docs/ANDROID.md](docs/ANDROID.md).
 
-The `components.json` alias maps `ui` to `@/components/ui`. shadcn's CLI writes
-primitives there and app code imports them through the alias, so keeping that
-folder in place means any future `npx shadcn@latest add …` drops files exactly
-where the imports expect them, no manual rewiring. Components composed from
-those primitives live outside it (`components/space`, `components/pause`) so generated UI never
-collides with product code.
-
-## Cards
-
-Every card is a `LiquidGlass` surface with `material="clear"`, the pane is
-almost pure refraction. Tuning used here:
-
-- main player: `refraction={26} bezel={28} blur={1} saturation={1.35}`
-- secondary cards: `refraction={18} bezel={22}`
-- buttons: `refraction={7..20}`, `interactive` for spring press/glow
-
-Chromium refracts; other engines fall back to frost automatically.
+<div align="center">
+<sub>Calm audio, ambient documentary, sleep player, space podcast, Sun documentary, deep space audio, night listening</sub>
+</div>
