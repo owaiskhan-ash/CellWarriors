@@ -6,3 +6,6 @@ node_modules/
 .arena/
 dist/
 build/
+android/
+android-icons/
+capacitor.config.json.bak

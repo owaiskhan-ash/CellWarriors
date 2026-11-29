@@ -1,13 +1,20 @@
-# Still
+# Still — The Sun
 
-A calm, liquid-glass audio player for sleep, built on the Apple-Tahoe
-liquid-glass engine (real SVG-filter refraction, not just `backdrop-filter`).
+A calm space documentary player. Series one, **The Sun**, is ten chapters on
+how our star formed, how it makes light, and what becomes of it — each with its
+own cinematic still, voiced narration, and follow-along script.
+
+The interface is built on the Apple-Tahoe liquid-glass engine (real SVG-filter
+refraction, not just `backdrop-filter`).
 
 ```
 npm install
 npm run dev     # http://localhost:5173
 npm run build   # tsc + vite build
 ```
+
+Android packaging: see [docs/ANDROID.md](docs/ANDROID.md) (`npm run cap:add:android`
+once, then `npm run android:build`).
 
 ## Stack
 

@@ -42,6 +42,14 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
 
+  /* how each chapter should end */
+  const [endAction, setEndAction] = useState<"next" | "repeat" | "stop">(() => {
+    const v = localStorage.getItem("still.endAction");
+    return v === "repeat" || v === "stop" ? v : "next";
+  });
+  useEffect(() => localStorage.setItem("still.endAction", endAction), [endAction]);
+
+
   /* ---- track lifecycle ---- */
   useEffect(() => {
     if (!hasAudio) return;
@@ -52,7 +60,18 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
 
     const onTime = () => setElapsed(a.currentTime || 0);
     const onMeta = () => setDuration(a.duration || audioMeta?.duration || 0);
-    const onEnd = () => setPlaying(false);
+    const onEnd = () => {
+      setPlaying(false);
+      if (endAction === "repeat") {
+        a.currentTime = 0;
+        a.play().catch(() => {});
+        setPlaying(true);
+      } else if (endAction === "next") {
+        const nextCh = CHAPTERS.find((c) => c.number === chapter.number + 1);
+        const voiced = nextCh && CHAPTER_AUDIO[`ch${nextCh.number}`];
+        if (nextCh && voiced) onNavigate(nextCh.number);
+      }
+    };
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
     a.addEventListener("ended", onEnd);
@@ -73,7 +92,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
       bedRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter.number, hasAudio]);
+  }, [chapter.number, hasAudio, endAction, onNavigate]);
 
   const toggle = useCallback(() => {
     const a = audioRef.current;
@@ -259,6 +278,16 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           {/* secondary controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setEndAction((a) => (a === "next" ? "repeat" : a === "repeat" ? "stop" : "next"))
+                }
+                className="cursor-pointer rounded-full border border-white/[0.10] bg-white/[0.05] px-3 py-2 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55 transition-colors hover:text-white"
+                title="What happens when the chapter ends"
+              >
+                end · {endAction}
+              </button>
               <GlassCircle
                 onClick={() => setMuted((m) => !m)}
                 aria-label={muted ? "Unmute voice" : "Mute voice"}
