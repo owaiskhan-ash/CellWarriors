@@ -33,7 +33,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "17"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -41,8 +41,19 @@ jobs:
           node-version: "20"
           cache: npm
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Confirm the preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls "$ANDROID_HOME/platforms" | tail -5
+          ls "$ANDROID_HOME/build-tools" | tail -5
+
+      - name: Install SDK packages the build needs
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null || \
+            echo "sdkmanager unavailable, relying on the preinstalled packages"
 
       - name: Install dependencies
         run: npm ci
