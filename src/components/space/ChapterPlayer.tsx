@@ -141,6 +141,44 @@ function ScriptLines({
   );
 }
 
+/**
+ * A hairline progress arc around the play disc, so position is legible at a
+ * glance without reading a bar. Drawn with an SVG stroke, which the compositor
+ * can update without touching layout. It sits on the slow context, so it steps
+ * with the playhead rather than at tick rate.
+ */
+function PlayRing({ children }: { children: React.ReactNode }) {
+  const { elapsed, duration } = usePlayerTime();
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  const pct = duration > 0 ? Math.min(1, elapsed / duration) : 0;
+
+  return (
+    <span className="relative grid place-items-center">
+      <svg
+        aria-hidden
+        viewBox="0 0 100 100"
+        className="pointer-events-none absolute h-[100px] w-[100px] -rotate-90"
+      >
+        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="2" />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="rgba(255,214,150,0.85)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - pct)}
+          className="transition-[stroke-dashoffset] duration-700 ease-out"
+        />
+      </svg>
+      {children}
+    </span>
+  );
+}
+
 interface Props {
   seriesId: string;
   chapterNumber: number;
@@ -263,24 +301,30 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
             <img
               src={asset(series.cover)}
               alt=""
-              className="h-16 w-16 shrink-0 rounded-2xl object-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.95)] sm:h-20 sm:w-20"
+              className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.95)] sm:h-16 sm:w-16"
             />
           </div>
 
-          {/* chapter still, where the rolling script used to sit */}
-          <figure className="relative overflow-hidden rounded-[22px] border border-white/[0.08] shadow-[0_30px_60px_-34px_rgba(0,0,0,0.95)]">
+          {/* the chapter, as the hero: the still carries the title now, so the
+              page reads like an episode rather than a track */}
+          <figure className="relative -mx-1 overflow-hidden rounded-[24px] border border-white/[0.08] shadow-[0_34px_70px_-38px_rgba(0,0,0,0.98)]">
             <img
               src={asset(series.still(chapter.number))}
               alt={`Chapter ${chapter.number}: ${chapter.title}`}
-              className="aspect-[16/9] w-full object-cover"
+              className="aspect-[16/10] w-full object-cover sm:aspect-[16/9]"
             />
-            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,6,12,0)_50%,rgba(3,6,12,0.65)_100%)]" />
-            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-4">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">
-                {String(chapter.number).padStart(2, "0")} · {chapter.title}
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,6,12,0.10)_0%,rgba(3,6,12,0)_38%,rgba(3,6,12,0.72)_100%)]" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+              <span className="flex flex-col gap-1">
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#ffcf9a]/80">
+                  {series.title} · {String(chapter.number).padStart(2, "0")}
+                </span>
+                <span className="text-[19px] font-light leading-tight tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)] sm:text-[23px]">
+                  {chapter.title}
+                </span>
               </span>
-              <span className="text-[9.5px] uppercase tracking-[0.18em] text-white/40">
-                {series.title}
+              <span className="pb-0.5 text-[9.5px] uppercase tracking-[0.18em] text-white/45">
+                {chapter.minutes}
               </span>
             </figcaption>
           </figure>
@@ -298,18 +342,20 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
               <Rewind className="h-[21px] w-[21px]" strokeWidth={1.7} />
             </GlassCircle>
 
-            <GlassPlayButton
-              onClick={toggle}
-              disabled={!hasAudio}
-              aria-label={playing ? "Pause" : "Play"}
-              className={cn("h-[80px] w-[80px]", !hasAudio && "cursor-not-allowed opacity-40")}
-            >
-              {playing ? (
-                <Pause className="h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
-              ) : (
-                <Play className="ml-1 h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
-              )}
-            </GlassPlayButton>
+            <PlayRing>
+              <GlassPlayButton
+                onClick={toggle}
+                disabled={!hasAudio}
+                aria-label={playing ? "Pause" : "Play"}
+                className={cn("h-[80px] w-[80px]", !hasAudio && "cursor-not-allowed opacity-40")}
+              >
+                {playing ? (
+                  <Pause className="h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
+                ) : (
+                  <Play className="ml-1 h-8 w-8 !fill-[#17293c] !text-[#17293c]" strokeWidth={0} />
+                )}
+              </GlassPlayButton>
+            </PlayRing>
 
             <GlassCircle
               onClick={() => skip(15)}

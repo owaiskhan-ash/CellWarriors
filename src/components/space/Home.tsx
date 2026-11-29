@@ -1,6 +1,7 @@
 import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { useListened } from "@/lib/space/listened";
+import { heardSoFar, timeLeft, useResume, type ResumePoint } from "@/lib/space/resume";
 import { Lock, Play, Sparkles } from "lucide-react";
 import { asset } from "@/lib/utils";
 
@@ -125,6 +126,78 @@ function SeriesCard({
   );
 }
 
+
+// --------------------------------------------------------------------------
+// continue listening, the one card that knows where you were
+// --------------------------------------------------------------------------
+
+function ContinueCard({
+  point,
+  onOpen,
+}: {
+  point: ResumePoint;
+  onOpen: (seriesId: string, chapter: number) => void;
+}) {
+  const series = SERIES_LIST.find((s) => s.id === point.seriesId);
+  if (!series) return null;
+  const chapter = series.chapterList.find((c) => c.number === point.chapterNumber);
+  if (!chapter) return null;
+
+  const pct = point.duration > 0 ? Math.min(100, (point.seconds / point.duration) * 100) : 0;
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between px-1">
+        <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
+          Continue
+        </h2>
+        <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/30">
+          {heardSoFar(point)} in
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onOpen(point.seriesId, point.chapterNumber)}
+        className="animate-rise group relative flex w-full cursor-pointer items-stretch gap-0 overflow-hidden rounded-[22px] border border-white/[0.10] bg-white/[0.05] text-left backdrop-blur-md transition-colors duration-300 hover:bg-white/[0.075]"
+      >
+        <span className="relative block w-[104px] shrink-0 overflow-hidden sm:w-[150px]">
+          <img
+            src={asset(series.still(chapter.number))}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,6,12,0)_55%,rgba(3,6,12,0.55)_100%)]" />
+        </span>
+
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-4">
+          <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#ffcf9a]/80">
+            {series.title} · Chapter {chapter.number}
+          </span>
+          <span className="truncate text-[16px] font-light leading-tight tracking-tight text-white sm:text-[18px]">
+            {chapter.title}
+          </span>
+          <span className="text-[11px] text-white/45">{timeLeft(point)}</span>
+        </span>
+
+        <span className="flex shrink-0 items-center pr-4">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-[#f4f8fc] text-[#17293c] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.95)] transition-transform duration-200 group-hover:scale-[1.04]">
+            <Play className="ml-0.5 h-4 w-4 fill-current" strokeWidth={0} />
+          </span>
+        </span>
+
+        {/* the hairline under the card is the position, not decoration */}
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.08]">
+          <span
+            className="block h-full rounded-full bg-[linear-gradient(90deg,rgba(255,214,168,0.85),rgba(255,255,255,0.95))]"
+            style={{ width: `${pct}%` }}
+          />
+        </span>
+      </button>
+    </section>
+  );
+}
+
 // --------------------------------------------------------------------------
 // home
 // --------------------------------------------------------------------------
@@ -138,7 +211,14 @@ function SeriesCardWithCount(props: {
   return <SeriesCard {...props} progress={count} />;
 }
 
-export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
+export function Home({
+  onOpenSeries,
+  onOpenChapter,
+}: {
+  onOpenSeries: (id: string) => void;
+  onOpenChapter: (seriesId: string, chapter: number) => void;
+}) {
+  const resume = useResume();
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
@@ -154,6 +234,8 @@ export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
             {SERIES_LIST.length} series
           </span>
         </header>
+
+        {resume && <ContinueCard point={resume} onOpen={onOpenChapter} />}
 
         <section className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between px-1">
