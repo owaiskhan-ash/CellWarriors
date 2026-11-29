@@ -43,7 +43,7 @@ export const GlassPlayButton = ({
     className={cn(
       "relative inline-flex cursor-pointer items-center justify-center rounded-full",
       "border border-white/55 bg-[#f4f8fc] text-[#17293c]",
-      "shadow-[0_26px_60px_-22px_rgba(0,0,0,0.9),0_0_40px_-8px_rgba(190,220,255,0.4),inset_0_2px_3px_rgba(255,255,255,1),inset_0_-8px_18px_rgba(160,190,215,0.28)]",
+      "shadow-[0_26px_60px_-22px_rgba(0,0,0,0.9),0_0_40px_-8px_rgba(255,214,150,0.38),inset_0_2px_3px_rgba(255,255,255,1),inset_0_-8px_18px_rgba(205,180,150,0.24)]",
       "transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.97]",
       "focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none",
       className

@@ -271,7 +271,7 @@ function resolveMotion(motion: GlassMotion | undefined): GlassMotion {
 const MATERIALS = {
   clear: {
     light: { shadowLift: 0.18, highlightRolloff: 0 },
-    dark: { shadowLift: 0.15, highlightRolloff: 0.2 },
+    dark: { shadowLift: 0.13, highlightRolloff: 0.24 },
   },
   regular: {
     // Tuned down from the reference (7.33 / 23 / 21.8): same construction,
@@ -583,8 +583,21 @@ interface MapCanvases {
   overlay: HTMLCanvasElement | null;
 }
 
-const pixelScale = (w: number, h: number) =>
-  w * h > 250_000 ? 0.5 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+/**
+ * Resolution for the generated rim maps.
+ *
+ * These planes are stretched across the element, so anything below 1x comes
+ * out soft — the old >250k rule dropped big cards to 0.5x and the outline
+ * read as blurry. Stay at CSS pixels or better; cap the cost on huge
+ * surfaces by limiting the multiplier, never by going under 1.
+ */
+const pixelScale = (w: number, h: number) => {
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+  const area = w * h;
+  if (area > 900_000) return Math.min(dpr, 1);      // very large: crisp 1x
+  if (area > 400_000) return Math.min(dpr, 1.5);
+  return dpr;
+};
 
 /** Render both planes at exact size. The expensive per-pixel pass. */
 function renderCanvases(

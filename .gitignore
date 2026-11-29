@@ -5,7 +5,6 @@ node_modules/
 .env.local
 .arena/
 dist/
-build/
 android/
 android-icons/
 capacitor.config.json.bak

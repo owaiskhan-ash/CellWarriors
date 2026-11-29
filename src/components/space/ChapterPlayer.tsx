@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -13,8 +13,9 @@ import {
 import { CHAPTERS } from "@/data/chapters";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
-import { GlassCircle, GlassPlayButton } from "@/components/still/GlassCircle";
+import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
+import { usePlayer } from "@/components/space/PlayerProvider";
 import { cn } from "@/lib/utils";
 
 const fmt = (s: number) => {
@@ -30,113 +31,59 @@ interface Props {
 
 export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
-  const audioMeta = CHAPTER_AUDIO[`ch${chapter.number}`];
-  const hasAudio = Boolean(audioMeta);
+  const hasAudio = Boolean(CHAPTER_AUDIO[`ch${chapter.number}`]);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const bedRef = useRef<HTMLAudioElement | null>(null);
+  // playback state is shared with the mini player and survives navigation
+  const {
+    playing,
+    elapsed,
+    duration,
+    activeCue,
+    muted,
+    bedOn,
+    endAction,
+    toggle,
+    seek,
+    skip,
+    selectChapter,
+    setMuted,
+    setBedOn,
+    setEndAction,
+    play,
+  } = usePlayer();
 
-  const [playing, setPlaying] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(audioMeta?.duration ?? 0);
-  const [muted, setMuted] = useState(false);
-  const [bedOn, setBedOn] = useState(true);
-
-  /* how each chapter should end */
-  const [endAction, setEndAction] = useState<"next" | "repeat" | "stop">(() => {
-    const v = localStorage.getItem("still.endAction");
-    return v === "repeat" || v === "stop" ? v : "next";
-  });
-  useEffect(() => localStorage.setItem("still.endAction", endAction), [endAction]);
-
-
-  /* ---- track lifecycle ---- */
+  // arriving on a chapter selects it (and starts it if the user pressed play)
   useEffect(() => {
-    if (!hasAudio) return;
-    const a = new Audio(`/space/chapters/ch${chapter.number}.mp3`);
-    a.preload = "metadata";
-    a.volume = muted ? 0 : 1;
-    audioRef.current = a;
-
-    const onTime = () => setElapsed(a.currentTime || 0);
-    const onMeta = () => setDuration(a.duration || audioMeta?.duration || 0);
-    const onEnd = () => {
-      setPlaying(false);
-      if (endAction === "repeat") {
-        a.currentTime = 0;
-        a.play().catch(() => {});
-        setPlaying(true);
-      } else if (endAction === "next") {
-        const nextCh = CHAPTERS.find((c) => c.number === chapter.number + 1);
-        const voiced = nextCh && CHAPTER_AUDIO[`ch${nextCh.number}`];
-        if (nextCh && voiced) onNavigate(nextCh.number);
-      }
-    };
-    a.addEventListener("timeupdate", onTime);
-    a.addEventListener("loadedmetadata", onMeta);
-    a.addEventListener("ended", onEnd);
-
-    const b = new Audio("/space/bed.mp3");
-    b.loop = true;
-    b.preload = "auto";
-    b.volume = 0.14;
-    bedRef.current = b;
-
-    return () => {
-      a.pause();
-      b.pause();
-      a.removeEventListener("timeupdate", onTime);
-      a.removeEventListener("loadedmetadata", onMeta);
-      a.removeEventListener("ended", onEnd);
-      audioRef.current = null;
-      bedRef.current = null;
-    };
+    selectChapter(chapterNumber);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapter.number, hasAudio, endAction, onNavigate]);
-
-  const toggle = useCallback(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (playing) {
-      a.pause();
-      bedRef.current?.pause();
-      setPlaying(false);
-    } else {
-      a.play().catch(() => {});
-      if (bedOn) bedRef.current?.play().catch(() => {});
-      setPlaying(true);
-    }
-  }, [playing, bedOn]);
-
-  const skip = (delta: number) => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.currentTime = Math.max(0, Math.min(a.duration || duration, a.currentTime + delta));
-    setElapsed(a.currentTime);
-  };
-
-  useEffect(() => {
-    if (bedRef.current) bedRef.current.volume = bedOn ? 0.14 : 0;
-    if (audioRef.current) audioRef.current.volume = muted ? 0 : 1;
-  }, [bedOn, muted]);
+  }, [chapterNumber]);
 
   /* keyboard: space toggles, arrows skip */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      // don't steal Space from a focused control — it would double-fire
+      if (el?.closest("button, [role='slider'], a, [tabindex='0']")) return;
       if (e.code === "Space") {
         e.preventDefault();
-        toggle();
+        toggleRef.current();
       }
-      if (e.code === "ArrowLeft") skip(-15);
-      if (e.code === "ArrowRight") skip(15);
+      if (e.code === "ArrowLeft") skipRef.current(-15);
+      if (e.code === "ArrowRight") skipRef.current(15);
       if (e.code === "Escape") onBack();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toggle]);
+  }, [onBack]);
+
+  const toggleRef = useRef(toggle);
+  const skipRef = useRef(skip);
+  useEffect(() => {
+    toggleRef.current = toggle;
+    skipRef.current = skip;
+  }, [toggle, skip]);
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
   const prev = useMemo(() => CHAPTERS.find((c) => c.number === chapter.number - 1), [chapter.number]);
@@ -146,7 +93,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image="/space/sky.jpg" />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 py-6 sm:px-8 sm:py-9">
+      <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 py-6 pb-28 sm:px-8 sm:py-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"
@@ -168,8 +115,8 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           refraction={26}
           bezel={28}
           blur={1}
-          saturation={1.3}
-          brightness={1.05}
+          saturation={0.85}
+          brightness={1.02}
           interactive
           className="lg-rim animate-rise flex flex-col gap-5 rounded-[34px] p-5 sm:p-8"
           aria-label="Chapter player"
@@ -219,12 +166,10 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               aria-valuemax={Math.round(duration)}
               aria-valuenow={Math.round(elapsed)}
               onClick={(e) => {
-                const a = audioRef.current;
-                if (!a || !duration) return;
+                if (!duration) return;
                 const r = e.currentTarget.getBoundingClientRect();
                 const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-                a.currentTime = pct * duration;
-                setElapsed(a.currentTime);
+                seek(pct * duration);
               }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft") skip(-15);
@@ -281,7 +226,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               <button
                 type="button"
                 onClick={() =>
-                  setEndAction((a) => (a === "next" ? "repeat" : a === "repeat" ? "stop" : "next"))
+                  setEndAction(endAction === "next" ? "repeat" : endAction === "repeat" ? "stop" : "next")
                 }
                 className="cursor-pointer rounded-full border border-white/[0.10] bg-white/[0.05] px-3 py-2 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55 transition-colors hover:text-white"
                 title="What happens when the chapter ends"
@@ -289,7 +234,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
                 end · {endAction}
               </button>
               <GlassCircle
-                onClick={() => setMuted((m) => !m)}
+                onClick={() => setMuted(!muted)}
                 aria-label={muted ? "Unmute voice" : "Mute voice"}
                 className="h-10 w-10"
               >
@@ -301,7 +246,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               </GlassCircle>
               <button
                 type="button"
-                onClick={() => setBedOn((b) => !b)}
+                onClick={() => setBedOn(!bedOn)}
                 aria-pressed={bedOn}
                 className={cn(
                   "cursor-pointer rounded-full px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
@@ -316,7 +261,11 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
 
             <div className="flex items-center gap-2">
               <GlassCircle
-                onClick={() => prev && onNavigate(prev.number)}
+                onClick={() => {
+                  if (!prev) return;
+                  onNavigate(prev.number);
+                  selectChapter(prev.number, playing);
+                }}
                 aria-label="Previous chapter"
                 className={cn("h-10 w-10", !prev && "cursor-not-allowed opacity-30")}
                 disabled={!prev}
@@ -324,7 +273,11 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
                 <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />
               </GlassCircle>
               <GlassCircle
-                onClick={() => next && onNavigate(next.number)}
+                onClick={() => {
+                  if (!next) return;
+                  onNavigate(next.number);
+                  selectChapter(next.number, playing);
+                }}
                 aria-label="Next chapter"
                 className={cn("h-10 w-10", !next && "cursor-not-allowed opacity-30")}
                 disabled={!next}
@@ -335,6 +288,43 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           </div>
         </LiquidGlass>
 
+        {/* script: follows the audio, highlight on the line being read */}
+        <LiquidGlass
+          material="clear"
+          appearance="dark"
+          refraction={16}
+          bezel={22}
+          blur={1}
+          saturation={0.85}
+          brightness={1.02}
+          className="lg-rim animate-rise-late rounded-[26px] p-5 sm:p-6"
+          aria-label="Chapter script"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
+              Script
+            </h2>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/30">
+              {chapter.cues.length} lines
+            </span>
+          </div>
+          <ol className="m-0 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1">
+            {chapter.cues.map((cue, i) => (
+              <li
+                key={i}
+                data-active={i === activeCue ? "true" : undefined}
+                className={cn(
+                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-all duration-500",
+                  i === activeCue
+                    ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+                    : "text-white/30"
+                )}
+              >
+                {cue.text}
+              </li>
+            ))}
+          </ol>
+        </LiquidGlass>
       </main>
     </div>
   );

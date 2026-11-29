@@ -143,9 +143,25 @@ def build_chapter(num, cues, files):
     return dur, spans[: len(cues)]
 
 
+def existing_timings():
+    """Read what is already committed so a partial rebuild never erases it."""
+    try:
+        src = open(TS, encoding="utf-8").read()
+    except FileNotFoundError:
+        return {}
+    found = {}
+    for m in re.finditer(r"(ch\d+): \{ duration: ([\d.]+), cues: \[(.*?)\] \},", src):
+        key, dur, cues = m.group(1), float(m.group(2)), m.group(3)
+        pairs = [[float(a), float(b)] for a, b in re.findall(r"\[([\d.]+),([\d.]+)\]", cues)]
+        if pairs:
+            found[key] = {"duration": dur, "cues": pairs}
+    return found
+
+
 def main():
     cues = load_cues()
-    result = {}
+    # start from what is already on disk, then overwrite the chapters we rebuild
+    result = existing_timings()
     for num in sorted(cues):
         files = sorted(
             [f for f in os.listdir(RAW) if f.startswith(f"ch{num}-") and f.endswith(".wav")],
