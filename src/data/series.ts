@@ -5,8 +5,10 @@
 import type { Chapter } from "@/data/chapters";
 import { CHAPTERS } from "@/data/chapters";
 import { EARTH_CHAPTERS } from "@/data/earth";
+import { VENUS_CHAPTERS } from "@/data/venus";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
+import { VENUS_AUDIO } from "@/lib/space/venus-timings";
 
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
@@ -82,6 +84,26 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `earth-${n}`,
     track: (n: number) => `/space/chapters/earth-${n}.mp3`,
     still: (n: number) => `/space/earth-ch${n}.jpg`,
+  },
+  {
+    id: "venus",
+    ordinal: "Three",
+    title: "Venus",
+    subtitle: "The world that went wrong",
+    blurb:
+      "Ten chapters on the planet next door: how the morning star was found, why its surface melts lead, what happened to its water, and what it says about the world we live on.",
+    cover: "/space/venus.jpg",
+    backdrop: "/space/venus-sky.jpg",
+    chapters: 10,
+    voiced: 0,
+    locked: true,
+    coming: "Coming soon",
+    accent: "#f0c27a",
+    chapterList: VENUS_CHAPTERS,
+    audio: VENUS_AUDIO,
+    audioId: (n: number) => `venus-${n}`,
+    track: (n: number) => `/space/chapters/venus-${n}.mp3`,
+    still: (n: number) => `/space/venus-ch${n}.jpg`,
   },
 ];
 

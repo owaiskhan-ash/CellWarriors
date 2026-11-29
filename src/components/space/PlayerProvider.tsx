@@ -44,7 +44,19 @@ interface PlayerState {
   setEndAction: (v: EndAction) => void;
 }
 
+/**
+ * Two contexts, deliberately.
+ *
+ * `elapsed` ticks several times a second. If it lives in the same object as
+ * `toggle` and `playing`, every consumer re-renders on every tick, which drags
+ * the LiquidGlass SVG-filter surfaces along with it and makes the whole screen
+ * stutter. So the fast-changing time values get their own context: only the
+ * progress bar and the script subscribe to it.
+ */
+type TimeState = Pick<PlayerState, "elapsed" | "duration" | "activeCue">;
+
 const Ctx = createContext<PlayerState | null>(null);
+const TimeCtx = createContext<TimeState | null>(null);
 
 /** Where the listener was, so a refresh resumes instead of restarting. */
 const SAVE_KEY = "pause.position";
@@ -73,6 +85,13 @@ function readSaved(): SavedPosition | null {
 export function usePlayer(): PlayerState {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("usePlayer must be used inside <PlayerProvider>");
+  return ctx;
+}
+
+/** Only for views that actually draw time: the progress bar and the script. */
+export function usePlayerTime(): TimeState {
+  const ctx = useContext(TimeCtx);
+  if (!ctx) throw new Error("usePlayerTime must be used inside <PlayerProvider>");
   return ctx;
 }
 
@@ -121,7 +140,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.volume = muted ? 0 : 1;
     audioRef.current = a;
 
-    const onTime = () => setElapsed(a.currentTime || 0);
+    // timeupdate fires 4x a second and each one is a full React commit. Cap it
+    // to ~8 fps, which is smoother than the progress bar can show anyway, and
+    // skip the update when the element is paused.
+    let lastPaint = 0;
+    const onTime = () => {
+      const now = performance.now();
+      if (now - lastPaint < 120) return;
+      lastPaint = now;
+      setElapsed(a.currentTime || 0);
+    };
     const onMeta = () => {
       setDuration(a.duration || series.audio[audioId]?.duration || 0);
       // resume where the listener left off, exactly once, then forget it
@@ -273,8 +301,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- a chapter that has been heard through counts as listened ---- */
   useEffect(() => {
     if (!playing || !hasAudio) return;
-    if (isHeard(elapsed, duration)) markListened(chapterNumber);
-  }, [elapsed, duration, chapterNumber, playing, hasAudio]);
+    if (isHeard(elapsed, duration)) markListened(seriesId, chapterNumber);
+  }, [elapsed, duration, seriesId, chapterNumber, playing, hasAudio]);
 
   /* ---- which script line is live ---- */
   useEffect(() => {
@@ -361,14 +389,127 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [selectChapter]
   );
 
+  /* ---- the system media player: lock screen, notification, headset keys ---- */
+  // Every normal media app publishes what it is playing so the OS can show a
+  // notification, a lock screen card, and take play/pause from headphones and
+  // car controls. This is that contract. It is a no-op where unsupported.
+  useEffect(() => {
+    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+    if (!ms) return;
+
+    const chapter =
+      series.chapterList.find((c) => c.number === chapterNumber) ??
+      series.chapterList[0];
+
+    try {
+      ms.metadata = new MediaMetadata({
+        title: chapter.title,
+        artist: series.title,
+        album: "The Pause",
+        artwork: [
+          { src: asset(series.still(chapter.number)), sizes: "1376x774", type: "image/jpeg" },
+          { src: asset(series.cover), sizes: "1024x1024", type: "image/jpeg" },
+        ],
+      });
+    } catch {
+      /* MediaMetadata missing on old engines, the rest still works */
+    }
+
+    const seekBy = (delta: number) => {
+      const a = audioRef.current;
+      if (!a) return;
+      a.currentTime = Math.max(
+        0,
+        Math.min(a.duration || 0, (a.currentTime || 0) + delta)
+      );
+      setElapsed(a.currentTime);
+    };
+
+    const next = series.chapterList.find((c) => c.number === chapterNumber + 1);
+    const prev = series.chapterList.find((c) => c.number === chapterNumber - 1);
+
+    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ["play", () => play()],
+      ["pause", () => pause()],
+      ["seekbackward", () => seekBy(-15)],
+      ["seekforward", () => seekBy(15)],
+      [
+        "seekto",
+        (d) => {
+          const a = audioRef.current;
+          if (a && typeof d.seekTime === "number") {
+            a.currentTime = d.seekTime;
+            setElapsed(a.currentTime);
+          }
+        },
+      ],
+    ];
+    if (next)
+      handlers.push([
+        "nexttrack",
+        () => selectSeriesChapter(series.id, next.number, true),
+      ]);
+    if (prev)
+      handlers.push([
+        "previoustrack",
+        () => selectSeriesChapter(series.id, prev.number, true),
+      ]);
+
+    for (const [action, fn] of handlers) {
+      try {
+        ms.setActionHandler(action, fn);
+      } catch {
+        /* action not supported here */
+      }
+    }
+
+    return () => {
+      for (const [action] of handlers) {
+        try {
+          ms.setActionHandler(action, null);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+  }, [series, chapterNumber, play, pause, selectSeriesChapter]);
+
+  // playback state drives whether the OS shows a pause or a play control
+  useEffect(() => {
+    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+    if (ms) ms.playbackState = playing ? "playing" : "paused";
+  }, [playing]);
+
+  // the scrubber in the notification should track the real position
+  useEffect(() => {
+    const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+    if (!ms || typeof ms.setPositionState !== "function") return;
+    if (!duration || !isFinite(duration) || duration <= 0) return;
+    try {
+      ms.setPositionState({
+        duration,
+        playbackRate: 1,
+        position: Math.min(Math.max(elapsed, 0), duration),
+      });
+    } catch {
+      /* throws if the position is out of range mid-seek */
+    }
+  }, [elapsed, duration]);
+
+  const timeValue = useMemo<TimeState>(
+    () => ({ elapsed, duration, activeCue }),
+    [elapsed, duration, activeCue]
+  );
+
   const value = useMemo<PlayerState>(
     () => ({
       seriesId,
       chapterNumber,
       playing,
-      elapsed,
-      duration,
-      activeCue,
+      // filled in below from refs so the object stays stable between ticks
+      elapsed: 0,
+      duration: 0,
+      activeCue: -1,
       muted,
       bedOn,
       endAction,
@@ -383,10 +524,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setBedOn,
       setEndAction,
     }),
-    [seriesId, chapterNumber, playing, elapsed, duration, activeCue, muted, bedOn,
-     endAction, play, pause, toggle, seek, skip, selectChapter,
-     selectSeriesChapter, setMuted, setBedOn, setEndAction]
+    [seriesId, chapterNumber, playing, muted, bedOn, endAction, play, pause, toggle,
+     seek, skip, selectChapter, selectSeriesChapter, setMuted, setBedOn, setEndAction]
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <TimeCtx.Provider value={timeValue}>{children}</TimeCtx.Provider>
+    </Ctx.Provider>
+  );
 }

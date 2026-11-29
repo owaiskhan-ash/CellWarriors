@@ -14,13 +14,132 @@ import { SERIES_LIST } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
-import { usePlayer } from "@/components/space/PlayerProvider";
+import { usePlayer, usePlayerTime } from "@/components/space/PlayerProvider";
 import { asset, cn } from "@/lib/utils";
+import type { Chapter } from "@/data/chapters";
 
 const fmt = (s: number) => {
   if (!isFinite(s) || s < 0) s = 0;
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 };
+
+/* --------------------------------------------------------------------------
+ * time leaves
+ *
+ * Everything that changes with the playhead lives in these two small
+ * components, so a tick repaints a bar and a line, not the glass cards, the
+ * still, and the drifting backdrop behind them.
+ * ------------------------------------------------------------------------ */
+
+function ProgressBar({
+  seek,
+  skip,
+}: {
+  seek: (s: number) => void;
+  skip: (d: number) => void;
+}) {
+  const { elapsed, duration } = usePlayerTime();
+  const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
+
+  return (
+    <div>
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Seek"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(duration)}
+        aria-valuenow={Math.round(elapsed)}
+        onClick={(e) => {
+          if (!duration) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+          seek(pct * duration);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") skip(-15);
+          if (e.key === "ArrowRight") skip(15);
+        }}
+        className="relative h-1.5 w-full cursor-pointer rounded-full bg-white/[0.12] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+      >
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#ffd9a8]/60 to-white shadow-[0_0_18px_rgba(255,214,150,0.45)]"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <div className="mt-2 flex justify-between text-[11px] tabular-nums tracking-[0.12em] text-white/35">
+        <span>{fmt(elapsed)}</span>
+        <span>{fmt(duration)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** How long before a cue starts the scroll should begin. The scroll takes this
+ * long too, so the incoming line is centred just as it is spoken, and the
+ * movement is already underway, never a jump. */
+const LEAD = 0.9;
+
+function ScriptLines({
+  cues,
+  timings,
+}: {
+  cues: Chapter["cues"];
+  timings?: Array<[number, number]>;
+}) {
+  const { elapsed, activeCue } = usePlayerTime();
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const cueRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  const leadCue = useMemo(() => {
+    if (!timings?.length) return activeCue;
+    for (let i = 0; i < timings.length; i++) {
+      // switch to the next line LEAD seconds before it starts
+      if (elapsed < timings[i][0] - LEAD) return Math.max(0, i - 1);
+    }
+    return timings.length - 1;
+  }, [elapsed, timings, activeCue]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const el = cueRefs.current[Math.max(0, leadCue)];
+    if (!el) return;
+
+    const target = el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2;
+    // ease in-out: the browser animates scroll-behavior, this just chooses when
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({
+      top: Math.max(0, target),
+      behavior: reduce ? "auto" : "smooth",
+    });
+  }, [leadCue]);
+
+  return (
+    <ol
+      ref={listRef}
+      className="script-scroll m-0 flex max-h-[320px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1"
+    >
+      {cues.map((cue, i) => (
+        <li
+          key={i}
+          ref={(el) => {
+            cueRefs.current[i] = el;
+          }}
+          data-active={i === activeCue ? "true" : undefined}
+          className={cn(
+            "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-[background-color,color,opacity] duration-700 ease-out",
+            i === activeCue
+              ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+              : "text-white/30"
+          )}
+        >
+          {cue.text}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 interface Props {
   seriesId: string;
@@ -38,9 +157,6 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
   // playback state is shared with the mini player and survives navigation
   const {
     playing,
-    elapsed,
-    duration,
-    activeCue,
     muted,
     bedOn,
     endAction,
@@ -89,44 +205,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
     skipRef.current = skip;
   }, [toggle, skip]);
 
-  /* ---- script follows the voice ---- */
-  const scriptRef = useRef<HTMLOListElement | null>(null);
-  const cueRefs = useRef<Array<HTMLLIElement | null>>([]);
-  const cues = chapter.cues;
   const timings = series.audio[series.audioId(chapter.number)]?.cues;
-
-  // How long before a cue starts the scroll should begin. The scroll takes
-  // this long too, so the incoming line is centred just as it is spoken, and
-  // the movement is already underway, never a jump.
-  const LEAD = 0.9;
-
-  const leadCue = useMemo(() => {
-    if (!timings?.length) return activeCue;
-    for (let i = 0; i < timings.length; i++) {
-      // switch to the next line LEAD seconds before it starts
-      if (elapsed < timings[i][0] - LEAD) return Math.max(0, i - 1);
-    }
-    return timings.length - 1;
-  }, [elapsed, timings, activeCue]);
-
-  useEffect(() => {
-    const list = scriptRef.current;
-    if (!list) return;
-    const index = Math.max(0, leadCue);
-    const el = cueRefs.current[index];
-    if (!el) return;
-
-    const target =
-      el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2;
-    // ease in-out: the browser animates scroll-behavior, this just chooses when
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    list.scrollTo({
-      top: Math.max(0, target),
-      behavior: reduce ? "auto" : "smooth",
-    });
-  }, [leadCue]);
-
-  const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
   const prev = useMemo(
     () => series.chapterList.find((c) => c.number === chapter.number - 1),
     [series, chapter.number]
@@ -151,7 +230,8 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
             {series.title}
           </button>
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-            Chapter {String(chapter.number).padStart(2, "0")} / 10
+            Chapter {String(chapter.number).padStart(2, "0")} /{" "}
+            {series.chapterList.length}
           </span>
         </header>
 
@@ -206,36 +286,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
           </figure>
 
           {/* progress */}
-          <div>
-            <div
-              role="slider"
-              tabIndex={0}
-              aria-label="Seek"
-              aria-valuemin={0}
-              aria-valuemax={Math.round(duration)}
-              aria-valuenow={Math.round(elapsed)}
-              onClick={(e) => {
-                if (!duration) return;
-                const r = e.currentTarget.getBoundingClientRect();
-                const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-                seek(pct * duration);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") skip(-15);
-                if (e.key === "ArrowRight") skip(15);
-              }}
-              className="relative h-1.5 w-full cursor-pointer rounded-full bg-white/[0.12] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
-            >
-              <div
-                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#ffd9a8]/60 to-white shadow-[0_0_18px_rgba(255,214,150,0.45)]"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="mt-2 flex justify-between text-[11px] tabular-nums tracking-[0.12em] text-white/35">
-              <span>{fmt(elapsed)}</span>
-              <span>{fmt(duration)}</span>
-            </div>
-          </div>
+          <ProgressBar seek={seek} skip={skip} />
 
           {/* transport */}
           <div className="flex items-center justify-center gap-7 sm:gap-9">
@@ -357,28 +408,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
               {chapter.cues.length} lines
             </span>
           </div>
-          <ol
-            ref={scriptRef}
-            className="script-scroll m-0 flex max-h-[320px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1"
-          >
-            {cues.map((cue, i) => (
-              <li
-                key={i}
-                ref={(el) => {
-                  cueRefs.current[i] = el;
-                }}
-                data-active={i === activeCue ? "true" : undefined}
-                className={cn(
-                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-[background-color,color,opacity] duration-700 ease-out",
-                  i === activeCue
-                    ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
-                    : "text-white/30"
-                )}
-              >
-                {cue.text}
-              </li>
-            ))}
-          </ol>
+          <ScriptLines cues={chapter.cues} timings={timings} />
         </LiquidGlass>
       </main>
     </div>

@@ -111,7 +111,24 @@ body {
   from { transform: scale(1.05) translate3d(-0.5%, 0.3%, 0); }
   to { transform: scale(1.085) translate3d(0.7%, -0.6%, 0); }
 }
-.animate-drift { animation: drift 60s ease-in-out infinite alternate; }
+/* The backdrop drifts, and every glass surface on top of it has to re-sample
+ * its blurred backdrop while it moves. On a phone that is the single most
+ * expensive thing on the page. Composited on its own layer it stops
+ * invalidating the cards, and slow devices skip it entirely. */
+.animate-drift {
+  animation: drift 60s ease-in-out infinite alternate;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+@media (max-width: 640px) {
+  .animate-drift { animation: none; transform: scale(1.06); }
+}
+/* While audio is playing the page repaints more often; drop the pointer glow
+ * down to a cheap compositor-only effect on the same small screens. */
+@media (max-width: 640px) {
+  .lg-rim { box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8) !important; }
+}
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(18px) scale(0.995); }

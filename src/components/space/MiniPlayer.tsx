@@ -1,8 +1,28 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Pause, Play, SkipForward, X } from "lucide-react";
 import { SERIES_LIST } from "@/data/series";
-import { usePlayer } from "@/components/space/PlayerProvider";
+import { usePlayer, usePlayerTime } from "@/components/space/PlayerProvider";
 import { asset, cn } from "@/lib/utils";
+
+/**
+ * The progress hairline, on its own so a tick repaints two pixels instead of
+ * the whole bar and its blurred backdrop.
+ */
+const ProgressLine = memo(function ProgressLine() {
+  const { elapsed, duration } = usePlayerTime();
+  const pct = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.08]"
+    >
+      <span
+        className="block h-full rounded-full bg-[linear-gradient(90deg,rgba(255,214,168,0.85),rgba(255,255,255,0.95))] transition-[width] duration-500 ease-out"
+        style={{ width: `${pct}%` }}
+      />
+    </span>
+  );
+});
 
 /**
  * Floating mini player. Appears whenever something is loaded but the user is
@@ -27,15 +47,8 @@ export function MiniPlayer({
     setDismissed(false);
   }, [visibleChapter?.seriesId, visibleChapter?.chapter]);
 
-  const {
-    seriesId,
-    chapterNumber,
-    playing,
-    elapsed,
-    duration,
-    toggle,
-    selectSeriesChapter,
-  } = usePlayer();
+  const { seriesId, chapterNumber, playing, toggle, selectSeriesChapter } =
+    usePlayer();
 
   const series = SERIES_LIST.find((x) => x.id === seriesId) ?? SERIES_LIST[0];
   const chapter =
@@ -45,7 +58,6 @@ export function MiniPlayer({
     visibleChapter?.chapter === chapterNumber;
   if (onThisChapter || dismissed) return null;
 
-  const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
   const next = series.chapterList.find((c) => c.number === chapterNumber + 1);
 
   return (
@@ -65,15 +77,7 @@ export function MiniPlayer({
           )}
         >
           {/* progress lives inside the capsule, pinned to its bottom edge */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/[0.08]"
-          >
-            <span
-              className="block h-full rounded-full bg-[linear-gradient(90deg,rgba(255,214,168,0.85),rgba(255,255,255,0.95))] transition-[width] duration-500 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </span>
+          <ProgressLine />
 
           <div className="flex items-center gap-2.5 p-1.5 pl-1.5">
             <button

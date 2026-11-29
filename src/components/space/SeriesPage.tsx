@@ -25,10 +25,11 @@ export function SeriesPage({
   onBack: () => void;
   onOpenChapter: (n: number) => void;
 }) {
-  const { isListened, listened } = useListened();
-  const heard = listened.filter((n) => n <= chapters.length).length;
   const chapters = series.chapterList;
   const first = chapters[0]?.number ?? 1;
+  const { isListened, count: heard } = useListened(series.id);
+  // a series waiting to be voiced is readable, but nothing starts playback
+  const closed = Boolean(series.locked);
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
@@ -70,15 +71,22 @@ export function SeriesPage({
         </section>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onOpenChapter(first)}
-            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[12.5px] font-semibold text-[#0d1a29] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
-            {heard > 0 ? "Keep listening" : "Start chapter one"}
-          </button>
-          {series.locked && (
+          {closed ? (
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.06] px-5 py-2.5 text-[12.5px] font-semibold text-white/70">
+              <Lock className="h-3.5 w-3.5" strokeWidth={2} />
+              Locked
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenChapter(first)}
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[12.5px] font-semibold text-[#0d1a29] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+              {heard > 0 ? "Keep listening" : "Start chapter one"}
+            </button>
+          )}
+          {closed && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
               <Lock className="h-3 w-3" strokeWidth={2.2} />
               {series.coming}
@@ -107,8 +115,17 @@ export function SeriesPage({
                 <li key={ch.slug}>
                   <button
                     type="button"
-                    onClick={() => onOpenChapter(ch.number)}
-                    className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors duration-200 hover:bg-white/[0.06]"
+                    onClick={() => {
+                      if (!closed) onOpenChapter(ch.number);
+                    }}
+                    disabled={closed}
+                    aria-disabled={closed || undefined}
+                    className={cn(
+                      "group flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors duration-200",
+                      closed
+                        ? "cursor-not-allowed opacity-70"
+                        : "cursor-pointer hover:bg-white/[0.06]"
+                    )}
                   >
                     <span className="relative shrink-0">
                       <img
@@ -152,7 +169,11 @@ export function SeriesPage({
                       </small>
                     </span>
 
-                    <ArrowRight className="h-4 w-4 shrink-0 text-white/25 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/60" />
+                    {closed ? (
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-white/20" strokeWidth={2} />
+                    ) : (
+                      <ArrowRight className="h-4 w-4 shrink-0 text-white/25 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/60" />
+                    )}
                   </button>
                 </li>
               );
