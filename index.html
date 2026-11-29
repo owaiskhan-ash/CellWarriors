@@ -26,11 +26,12 @@
 
     <!-- main liquid-glass player card -->
     <section class="glass card" id="playerCard" aria-label="Now playing">
+      <div class="refract"></div>
       <div class="card-head">
         <div>
           <p class="eyebrow">Now drifting</p>
           <h1 id="trackTitle">Nature, Softly</h1>
-          <p class="sub" id="trackSub">voice-01 · normal pace</p>
+          <p class="sub" id="trackSub">voice-01 · midnight meadow</p>
         </div>
         <div class="moon" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path d="M27 5a15 15 0 1 0 9 24A16 16 0 0 1 27 5Z"/></svg>
@@ -39,14 +40,14 @@
 
       <div class="hero-temp" aria-hidden="true">
         <span class="big" id="elapsedBig">0:00</span>
-        <span class="unit">/ <span id="totalSmall">1:28</span></span>
+        <span class="unit">/ <span id="totalSmall">0:26</span></span>
       </div>
 
       <div class="seek" id="seek">
         <div class="seek-fill" id="seekFill"></div>
         <div class="seek-knob" id="seekKnob"></div>
       </div>
-      <div class="seek-times"><span id="tElapsed">0:00</span><span id="tTotal">1:28</span></div>
+      <div class="seek-times"><span id="tElapsed">0:00</span><span id="tTotal">0:26</span></div>
 
       <div class="controls">
         <button class="round" id="backBtn" type="button" aria-label="Back 15 seconds">
@@ -75,6 +76,7 @@
     <!-- secondary cards -->
     <section class="row">
       <div class="glass mini card" aria-label="Ambient mix">
+        <div class="refract"></div>
         <div class="mini-head">
           <p class="eyebrow">Ambience</p>
           <span class="badge" id="ambBadge">off</span>
@@ -100,6 +102,7 @@
       </div>
 
       <div class="glass mini card" aria-label="Library">
+        <div class="refract"></div>
         <div class="mini-head">
           <p class="eyebrow">Tonight</p>
           <span class="badge">1 of 4</span>
@@ -107,7 +110,7 @@
         <ul class="lib">
           <li class="on">
             <span class="art" style="--a:#8fb89b;--b:#c9dccb"></span>
-            <span class="meta"><b>Nature, Softly</b><small>1:28 · voice-01</small></span>
+            <span class="meta"><b>Nature, Softly</b><small>0:26 · voice-01</small></span>
             <span class="eq"><i></i><i></i><i></i></span>
           </li>
           <li>

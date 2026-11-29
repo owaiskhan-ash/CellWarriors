@@ -15,15 +15,16 @@ No dependencies. Everything is static HTML/CSS/JS served by `dev-server.mjs`.
 index.html          the single screen
 styles.css          liquid-glass design system + layout
 src/app.js          transport, ambient mixer, sleep timer
-audio/              nature-sleep.wav + generated ambience beds
+audio/              meadow-sleep.wav + generated ambience beds
 assets/hills.jpg    background photography
 tools/              offline asset generators (ambience, ASMR mastering)
 ```
 
 ## Notes
 
-- Voice: `voice-01` (masculine narration), slowed and softened for sleep.
-  The 188-word Nature essay is in `audio/nature-essay.txt`.
+- Voice: `voice-01` (masculine narration) at natural pace.
+  Current track: the midnight-meadow passage (`audio/meadow-sleep.wav`).
+  The full 188-word Nature essay remains in `audio/nature-essay.txt`.
 - Ambience beds are synthesised by `tools/make_ambience.py` — loopable
   22.5 s mono, no third-party samples.
 - Regenerate ambience with `python3 tools/make_ambience.py` (needs numpy/scipy).

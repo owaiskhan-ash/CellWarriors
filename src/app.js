@@ -29,7 +29,7 @@ const els = {
 };
 
 /* ---------- audio ---------- */
-const voice = new Audio("./audio/nature-sleep.wav");
+const voice = new Audio("./audio/meadow-sleep.wav");
 voice.preload = "metadata";
 voice.volume = 0.8;
 

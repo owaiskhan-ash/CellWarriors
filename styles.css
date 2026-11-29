@@ -10,13 +10,13 @@
   --ink-faint: rgba(238, 244, 251, 0.36);
 
   /* very thin glass */
-  --glass: rgba(255, 255, 255, 0.055);
-  --glass-hi: rgba(255, 255, 255, 0.085);
+  --glass: rgba(255, 255, 255, 0.028);
+  --glass-hi: rgba(255, 255, 255, 0.055);
   --glass-solid: rgba(255, 255, 255, 0.86);
 
-  --stroke: rgba(255, 255, 255, 0.20);
-  --stroke-soft: rgba(255, 255, 255, 0.13);
-  --stroke-lit: rgba(255, 255, 255, 0.55);
+  --stroke: rgba(255, 255, 255, 0.16);
+  --stroke-soft: rgba(255, 255, 255, 0.09);
+  --stroke-lit: rgba(255, 255, 255, 0.62);
 
   --shadow: 0 34px 90px -40px rgba(0, 0, 0, 0.85),
             0 2px 10px rgba(0, 0, 0, 0.18);
@@ -147,15 +147,22 @@ body {
 /* ---------------- thin glass recipe ---------------- */
 .glass {
   position: relative;
+  /* almost no fill: the artwork does the work, the pane just bends it */
   background:
-    linear-gradient(155deg, rgba(255,255,255,0.085), rgba(255,255,255,0.035) 46%, rgba(255,255,255,0.055));
-  border: 1px solid var(--stroke-soft);
-  backdrop-filter: blur(18px) saturate(1.45);
-  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+    linear-gradient(158deg,
+      rgba(255,255,255,0.055) 0%,
+      rgba(255,255,255,0.014) 38%,
+      rgba(255,255,255,0.008) 62%,
+      rgba(255,255,255,0.030) 100%);
+  border: 1px solid rgba(255,255,255,0.085);
+  /* iOS-style liquid lensing: heavy blur + saturation lift + slight brightening */
+  backdrop-filter: blur(40px) saturate(2.05) brightness(1.10);
+  -webkit-backdrop-filter: blur(40px) saturate(2.05) brightness(1.10);
   box-shadow:
     var(--shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.045),
+    inset 0 0 40px rgba(255, 255, 255, 0.022);
   overflow: hidden;
   isolation: isolate;
 }
@@ -168,16 +175,40 @@ body {
   border-radius: inherit;
   padding: 1px;
   background: linear-gradient(148deg,
-    rgba(255,255,255,0.72) 0%,
-    rgba(255,255,255,0.10) 26%,
-    rgba(255,255,255,0) 55%,
-    rgba(255,255,255,0.20) 100%);
+    rgba(255,255,255,0.78) 0%,
+    rgba(255,255,255,0.16) 18%,
+    rgba(255,255,255,0) 46%,
+    rgba(255,255,255,0.10) 76%,
+    rgba(255,255,255,0.34) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
   z-index: 2;
+}
+
+/* edge refraction: the thickened "meniscus" that makes liquid glass read as a lens */
+.glass .refract {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    /* inner meniscus ring */
+    radial-gradient(120% 100% at 50% 50%,
+      transparent 62%,
+      rgba(255,255,255,0.055) 82%,
+      rgba(255,255,255,0.10) 94%,
+      rgba(255,255,255,0.02) 100%),
+    /* caustic hot spot top-left */
+    radial-gradient(46% 32% at 14% 2%,
+      rgba(255,255,255,0.16), transparent 70%),
+    /* cool counter-light bottom-right */
+    radial-gradient(40% 30% at 92% 102%,
+      rgba(170,205,255,0.13), transparent 72%);
+  mix-blend-mode: screen;
 }
 
 /* faint moving sheen, like light caught in the pane */
@@ -187,9 +218,11 @@ body {
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(115deg,
-    transparent 20%,
-    rgba(255,255,255,0.055) 42%,
-    transparent 64%);
+    transparent 16%,
+    rgba(255,255,255,0.075) 40%,
+    transparent 60%,
+    rgba(255,255,255,0.035) 78%,
+    transparent 92%);
   background-size: 220% 220%;
   opacity: .8;
   pointer-events: none;
@@ -211,6 +244,9 @@ body {
   animation: rise 1s var(--ease) both;
 }
 @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.995); } }
+
+#playerCard > :not(.refract) { position: relative; z-index: 3; }
+.mini > :not(.refract) { position: relative; z-index: 3; }
 
 .card-head {
   display: flex;
