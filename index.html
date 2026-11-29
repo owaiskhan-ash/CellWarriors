@@ -4,17 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Still — sleep, softly</title>
-  <meta name="theme-color" content="#dfe9ec" />
+  <meta name="theme-color" content="#0b1420" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="scene" aria-hidden="true">
     <div class="sky"></div>
-    <img class="hills" src="./assets/hills.jpg" alt="" />
+    <div class="glow"></div>
+    <img class="hills" src="./assets/night.jpg" alt="" />
     <div class="grain"></div>
-    <div class="orb orb-a"></div>
-    <div class="orb orb-b"></div>
-    <div class="stars"></div>
   </div>
 
   <main class="stage">
@@ -32,7 +30,7 @@
         <div>
           <p class="eyebrow">Now drifting</p>
           <h1 id="trackTitle">Nature, Softly</h1>
-          <p class="sub" id="trackSub">voice-01 · slowed for sleep</p>
+          <p class="sub" id="trackSub">voice-01 · normal pace</p>
         </div>
         <div class="moon" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path d="M27 5a15 15 0 1 0 9 24A16 16 0 0 1 27 5Z"/></svg>
@@ -41,14 +39,14 @@
 
       <div class="hero-temp" aria-hidden="true">
         <span class="big" id="elapsedBig">0:00</span>
-        <span class="unit">/ <span id="totalSmall">1:58</span></span>
+        <span class="unit">/ <span id="totalSmall">1:28</span></span>
       </div>
 
       <div class="seek" id="seek">
         <div class="seek-fill" id="seekFill"></div>
         <div class="seek-knob" id="seekKnob"></div>
       </div>
-      <div class="seek-times"><span id="tElapsed">0:00</span><span id="tTotal">1:58</span></div>
+      <div class="seek-times"><span id="tElapsed">0:00</span><span id="tTotal">1:28</span></div>
 
       <div class="controls">
         <button class="round" id="backBtn" type="button" aria-label="Back 15 seconds">
@@ -84,7 +82,7 @@
         <div class="mixrows">
           <label class="mix">
             <span>Rain</span>
-            <input type="range" min="0" max="100" value="45" data-layer="rain" />
+            <input type="range" min="0" max="100" value="0" data-layer="rain" />
           </label>
           <label class="mix">
             <span>Waves</span>
@@ -109,7 +107,7 @@
         <ul class="lib">
           <li class="on">
             <span class="art" style="--a:#8fb89b;--b:#c9dccb"></span>
-            <span class="meta"><b>Nature, Softly</b><small>4:12 · voice-01</small></span>
+            <span class="meta"><b>Nature, Softly</b><small>1:28 · voice-01</small></span>
             <span class="eq"><i></i><i></i><i></i></span>
           </li>
           <li>
@@ -133,7 +131,7 @@
 
   <!-- backdrop-blur layer (must sit behind the glass) -->
   <div class="blurstage" aria-hidden="true">
-    <img src="./assets/hills.jpg" alt="" />
+    <img src="./assets/night.jpg" alt="" />
   </div>
 
   <script type="module" src="./src/app.js"></script>

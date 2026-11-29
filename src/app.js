@@ -143,6 +143,10 @@ els.seek.addEventListener("pointerup", () => (scrubbing = false));
 
 /* ---------- ambient mix ---------- */
 const layerVolume = { rain: 0, waves: 0, wind: 0 };
+// sync from markup (all start at 0 = silence)
+document.querySelectorAll('input[data-layer]').forEach((i) => {
+  layerVolume[i.dataset.layer] = Number(i.value) / 100 * 0.55;
+});
 
 document.querySelectorAll('input[data-layer]').forEach((input) => {
   const name = input.dataset.layer;
