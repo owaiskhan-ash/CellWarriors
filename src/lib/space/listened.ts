@@ -65,6 +65,11 @@ export function markListened(seriesId: string, chapterNumber: number): void {
   publish([...cache, key].sort());
 }
 
+/** How many chapters of a series are marked heard, without a subscription. */
+export function heardCount(seriesId: string): number {
+  return cache.filter((k) => k.startsWith(`${seriesId}:`)).length;
+}
+
 export function useListened(seriesId: string): {
   /** how many chapters of this series have been heard through */
   count: number;

@@ -53,6 +53,12 @@ interface PlayerState {
   setMuted: (v: boolean) => void;
   setBedOn: (v: boolean) => void;
   setEndAction: (v: EndAction) => void;
+  /** narration speed, 1 is the recorded pace */
+  rate: number;
+  setRate: (v: number) => void;
+  /** minutes left on the sleep timer, null when it is off */
+  sleepLeft: number | null;
+  setSleepMinutes: (m: number | null) => void;
 }
 
 /**
@@ -126,10 +132,52 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [activeCue, setActiveCue] = useState(-1);
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
+  // the sleep timer needs to call pause from inside an effect that must not
+  // depend on it, so the freshest pause is parked here
+  const pauseRef = useRef<() => void>(() => {});
   const [endAction, setEndActionState] = useState<EndAction>(() => {
     const v = localStorage.getItem("pause.endAction");
     return v === "repeat" || v === "stop" ? v : "next";
   });
+
+  /* ---- narration speed, remembered ---- */
+  const [rate, setRateState] = useState<number>(() => {
+    const v = Number(localStorage.getItem("pause.rate"));
+    return v >= 0.6 && v <= 1.5 ? v : 1;
+  });
+  const setRate = useCallback((v: number) => {
+    setRateState(v);
+    localStorage.setItem("pause.rate", String(v));
+  }, []);
+
+  /* ---- sleep timer, counted in wall clock seconds while playing ---- */
+  const [sleepUntil, setSleepUntil] = useState<number | null>(null);
+  const [sleepLeft, setSleepLeft] = useState<number | null>(null);
+
+  const setSleepMinutes = useCallback((m: number | null) => {
+    if (m === null) {
+      setSleepUntil(null);
+      setSleepLeft(null);
+      return;
+    }
+    setSleepUntil(Date.now() + m * 60_000);
+    setSleepLeft(m * 60);
+  }, []);
+
+  useEffect(() => {
+    if (sleepUntil === null) return;
+    const tick = () => {
+      const left = Math.max(0, Math.round((sleepUntil - Date.now()) / 1000));
+      setSleepLeft(left);
+      if (left === 0) {
+        setSleepUntil(null);
+        pauseRef.current();
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [sleepUntil]);
 
   const setEndAction = useCallback((v: EndAction) => {
     setEndActionState(v);
@@ -371,6 +419,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setPlaying(false);
   }, []);
 
+  // the sleep timer fires from an interval that must not re-subscribe on every
+  // render, so it reaches pause through this ref
+  useEffect(() => {
+    pauseRef.current = pause;
+  }, [pause]);
+
+  // narration speed is a property of the element, so it is applied whenever it
+  // changes and again whenever a new chapter is loaded
+  useEffect(() => {
+    const a = audioRef.current;
+    if (a) a.playbackRate = rate;
+  }, [rate, chapterNumber]);
+
   const toggle = useCallback(() => {
     if (playing) pause();
     else play();
@@ -530,6 +591,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       muted,
       bedOn,
       endAction,
+      rate,
+      setRate,
+      sleepLeft,
+      setSleepMinutes,
       play,
       pause,
       toggle,
