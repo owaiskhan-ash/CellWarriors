@@ -201,10 +201,12 @@ export function Backdrop({ image, mobile }: { image: string; mobile?: string }) 
         <img
           src={asset(image)}
           alt=""
-          className="animate-drift absolute inset-0 h-full w-full object-cover opacity-90"
+          className="animate-drift absolute inset-0 h-full w-full object-cover opacity-[0.55]"
         />
       </picture>
-      <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_45%,transparent_40%,rgba(1,3,8,0.55)_100%)]" />
+      {/* the backdrop is scenery, not the subject: keep it under the text */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,6,12,0.55)_0%,rgba(3,6,12,0.18)_22%,rgba(3,6,12,0.10)_60%,rgba(1,3,8,0.70)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_45%,transparent_30%,rgba(1,3,8,0.55)_100%)]" />
     </div>
   );
 }
