@@ -58,6 +58,8 @@ interface PlayerState {
   setRate: (v: number) => void;
   /** minutes left on the sleep timer, null when it is off */
   sleepLeft: number | null;
+  /** the duration that was chosen, so the right chip can show as picked */
+  sleepMinutes: number | null;
   setSleepMinutes: (m: number | null) => void;
 }
 
@@ -135,6 +137,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // the sleep timer needs to call pause from inside an effect that must not
   // depend on it, so the freshest pause is parked here
   const pauseRef = useRef<() => void>(() => {});
+  const mutedRef = useRef(false);
   const [endAction, setEndActionState] = useState<EndAction>(() => {
     const v = localStorage.getItem("pause.endAction");
     return v === "repeat" || v === "stop" ? v : "next";
@@ -150,34 +153,48 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("pause.rate", String(v));
   }, []);
 
-  /* ---- sleep timer, counted in wall clock seconds while playing ---- */
-  const [sleepUntil, setSleepUntil] = useState<number | null>(null);
-  const [sleepLeft, setSleepLeft] = useState<number | null>(null);
+  /* ---- sleep timer: a moment in the future, and a soft landing into it ---- */
+  const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const [sleepMinutes, setSleepMinutesState] = useState<number | null>(null);
 
   const setSleepMinutes = useCallback((m: number | null) => {
-    if (m === null) {
-      setSleepUntil(null);
-      setSleepLeft(null);
-      return;
-    }
-    setSleepUntil(Date.now() + m * 60_000);
-    setSleepLeft(m * 60);
+    setSleepMinutesState(m);
+    setSleepAt(m === null ? null : Date.now() + m * 60_000);
   }, []);
 
   useEffect(() => {
-    if (sleepUntil === null) return;
-    const tick = () => {
-      const left = Math.max(0, Math.round((sleepUntil - Date.now()) / 1000));
-      setSleepLeft(left);
-      if (left === 0) {
-        setSleepUntil(null);
-        pauseRef.current();
+    if (sleepAt === null) return;
+
+    // the last half minute is faded rather than cut, so the voice is never
+    // snipped off mid word
+    const FADE = 30_000;
+    let raf = 0;
+    let ended = false;
+
+    const frame = () => {
+      const left = sleepAt - Date.now();
+      const a = audioRef.current;
+      if (left <= 0) {
+        if (!ended) {
+          ended = true;
+          setSleepAt(null);
+          setSleepMinutesState(null);
+          pauseRef.current();
+        }
+        return;
       }
+      if (a && left < FADE) a.volume = Math.max(0, (left / FADE) * (mutedRef.current ? 0 : 1));
+      raf = requestAnimationFrame(frame);
     };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [sleepUntil]);
+
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      // leaving the timer early restores the volume the player expects
+      const a = audioRef.current;
+      if (a) a.volume = mutedRef.current ? 0 : 1;
+    };
+  }, [sleepAt]);
 
   const setEndAction = useCallback((v: EndAction) => {
     setEndActionState(v);
@@ -199,6 +216,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.preload = "metadata";
     a.volume = muted ? 0 : 1;
     audioRef.current = a;
+    const own = { a };
+    (a as HTMLAudioElement & { __owner?: object }).__owner = own;
 
     // a chapter kept on the device plays from that copy, never the network
     let objectUrl: string | null = null;
@@ -239,13 +258,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     return () => {
       disposed = true;
-      a.pause();
+      // React runs this before the next effect, but only by a frame or so. If
+      // the player has already moved on to another chapter, this element is
+      // history: pausing it would stop the chapter that just started.
+      const current = audioRef.current as (HTMLAudioElement & { __owner?: object }) | null;
+      const stillOurs = !current || current.__owner === own;
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("loadedmetadata", onMeta);
+      if (stillOurs) {
+        a.pause();
+        if (audioRef.current === a) audioRef.current = null;
+        setElapsed(0);
+        setActiveCue(-1);
+      }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
-      audioRef.current = null;
-      setElapsed(0);
-      setActiveCue(-1);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterNumber, hasAudio, seriesId]);
@@ -425,6 +451,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     pauseRef.current = pause;
   }, [pause]);
 
+  useEffect(() => {
+    mutedRef.current = muted;
+  }, [muted]);
+
   // narration speed is a property of the element, so it is applied whenever it
   // changes and again whenever a new chapter is loaded
   useEffect(() => {
@@ -574,6 +604,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     void setPositionState({ duration, position: elapsed, playbackRate: 1 });
   }, [elapsed, duration]);
 
+  // seconds left on the sleep timer, as a value that only changes once a
+  // second rather than on every frame
+  const [sleepLeft, setSleepLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (sleepAt === null) {
+      setSleepLeft(null);
+      return;
+    }
+    const id = window.setInterval(() => {
+      const left = Math.max(0, Math.round((sleepAt - Date.now()) / 1000));
+      setSleepLeft(left);
+    }, 1000);
+    setSleepLeft(Math.max(0, Math.round((sleepAt - Date.now()) / 1000)));
+    return () => window.clearInterval(id);
+  }, [sleepAt]);
+
   const timeValue = useMemo<TimeState>(
     () => ({ elapsed, duration, activeCue }),
     [elapsed, duration, activeCue]
@@ -594,6 +640,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       rate,
       setRate,
       sleepLeft,
+      sleepMinutes,
       setSleepMinutes,
       play,
       pause,
