@@ -1,8 +1,10 @@
 import type { SeriesMeta } from "@/data/series";
+import { useState } from "react";
 import { useListened } from "@/lib/space/listened";
+import { useOffline } from "@/lib/space/offline";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { Backdrop } from "@/components/space/Home";
-import { ArrowLeft, ArrowRight, Check, Lock, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Download, Loader2, Lock, Play, Trash2 } from "lucide-react";
 import { asset, cn } from "@/lib/utils";
 
 const runtime = (a?: { duration: number }) => {
@@ -16,6 +18,59 @@ const runtime = (a?: { duration: number }) => {
  * One series. The chapter list lives here rather than on the home screen, so
  * home stays a chooser and each series can grow its own shape later.
  */
+/** A chapter's download button: idle, saving, or saved. */
+function DownloadToggle({
+  seriesId,
+  chapter,
+  disabled,
+}: {
+  seriesId: string;
+  chapter: number;
+  disabled: boolean;
+}) {
+  const { supported, has, save, remove } = useOffline();
+  const [busy, setBusy] = useState(false);
+  if (!supported || disabled) return <span className="h-8 w-8 shrink-0" />;
+
+  const saved = has(seriesId, chapter);
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={saved ? "Remove download" : "Download chapter"}
+      title={saved ? "Saved on this device" : "Keep on this device"}
+      onClick={async (e) => {
+        e.stopPropagation();
+        if (busy) return;
+        setBusy(true);
+        if (saved) await remove(seriesId, chapter);
+        else await save(seriesId, chapter);
+        setBusy(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.stopPropagation();
+        e.preventDefault();
+        (e.currentTarget as HTMLElement).click();
+      }}
+      className={cn(
+        "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+        saved
+          ? "text-[#ffcf9a]/85 hover:bg-white/[0.08] hover:text-white"
+          : "text-white/25 hover:bg-white/[0.08] hover:text-white/80"
+      )}
+    >
+      {busy ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} />
+      ) : saved ? (
+        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+      ) : (
+        <Download className="h-3.5 w-3.5" strokeWidth={1.9} />
+      )}
+    </span>
+  );
+}
+
 export function SeriesPage({
   series,
   onBack,
@@ -28,6 +83,7 @@ export function SeriesPage({
   const chapters = series.chapterList;
   const first = chapters[0]?.number ?? 1;
   const { isListened, count: heard } = useListened(series.id);
+  const offline = useOffline();
   // a series waiting to be voiced is readable, but nothing starts playback
   const closed = Boolean(series.locked);
 
@@ -46,7 +102,9 @@ export function SeriesPage({
             Series
           </button>
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-            {heard} of {chapters.length} heard
+            {offline.count > 0
+              ? `${offline.count} saved offline`
+              : `${heard} of ${chapters.length} heard`}
           </span>
         </header>
 
@@ -169,6 +227,11 @@ export function SeriesPage({
                       </small>
                     </span>
 
+                    <DownloadToggle
+                      seriesId={series.id}
+                      chapter={ch.number}
+                      disabled={closed || !voiced}
+                    />
                     {closed ? (
                       <Lock className="h-3.5 w-3.5 shrink-0 text-white/20" strokeWidth={2} />
                     ) : (
