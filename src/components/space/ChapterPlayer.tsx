@@ -10,8 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { CHAPTERS } from "@/data/chapters";
-import { CHAPTER_AUDIO } from "@/lib/space/timings";
+import { SERIES_LIST } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
@@ -24,14 +23,17 @@ const fmt = (s: number) => {
 };
 
 interface Props {
+  seriesId: string;
   chapterNumber: number;
   onBack: () => void;
   onNavigate: (n: number) => void;
 }
 
-export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
-  const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
-  const hasAudio = Boolean(CHAPTER_AUDIO[`ch${chapter.number}`]);
+export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: Props) {
+  const series = SERIES_LIST.find((s) => s.id === seriesId) ?? SERIES_LIST[0];
+  const chapter =
+    series.chapterList.find((c) => c.number === chapterNumber) ?? series.chapterList[0];
+  const hasAudio = Boolean(series.audio[series.audioId(chapter.number)]);
 
   // playback state is shared with the mini player and survives navigation
   const {
@@ -43,6 +45,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     bedOn,
     endAction,
     toggle,
+    selectSeriesChapter,
     seek,
     skip,
     selectChapter,
@@ -52,11 +55,12 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     play,
   } = usePlayer();
 
-  // arriving on a chapter selects it (and starts it if the user pressed play)
+  // arriving on a chapter selects it, and moves the player to this series if
+  // it was playing something else, without starting playback
   useEffect(() => {
-    selectChapter(chapterNumber);
+    selectSeriesChapter(seriesId, chapterNumber);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterNumber]);
+  }, [seriesId, chapterNumber]);
 
   /* keyboard: space toggles, arrows skip */
   useEffect(() => {
@@ -89,7 +93,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   const scriptRef = useRef<HTMLOListElement | null>(null);
   const cueRefs = useRef<Array<HTMLLIElement | null>>([]);
   const cues = chapter.cues;
-  const timings = CHAPTER_AUDIO[`ch${chapter.number}`]?.cues;
+  const timings = series.audio[series.audioId(chapter.number)]?.cues;
 
   // How long before a cue starts the scroll should begin. The scroll takes
   // this long too, so the incoming line is centred just as it is spoken, and
@@ -123,12 +127,18 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   }, [leadCue]);
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
-  const prev = useMemo(() => CHAPTERS.find((c) => c.number === chapter.number - 1), [chapter.number]);
-  const next = useMemo(() => CHAPTERS.find((c) => c.number === chapter.number + 1), [chapter.number]);
+  const prev = useMemo(
+    () => series.chapterList.find((c) => c.number === chapter.number - 1),
+    [series, chapter.number]
+  );
+  const next = useMemo(
+    () => series.chapterList.find((c) => c.number === chapter.number + 1),
+    [series, chapter.number]
+  );
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
-      <Backdrop image="/space/sky.jpg" />
+      <Backdrop image={series.backdrop} />
 
       <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 py-6 pb-28 sm:px-8 sm:py-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
@@ -138,7 +148,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
             className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60 transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
-            The Sun
+            {series.title}
           </button>
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
             Chapter {String(chapter.number).padStart(2, "0")} / 10
@@ -161,7 +171,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           <div className="flex items-start justify-between gap-5">
             <div>
               <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#ffcf9a]/75">
-                The Sun · Chapter {chapter.number}
+                {series.title} · Chapter {chapter.number}
               </p>
               <h1 className="text-[26px] font-light leading-tight tracking-tight text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.5)] sm:text-[34px]">
                 {chapter.title}
@@ -171,7 +181,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               </p>
             </div>
             <img
-              src={asset("/space/sun.jpg")}
+              src={asset(series.cover)}
               alt=""
               className="h-16 w-16 shrink-0 rounded-2xl object-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.95)] sm:h-20 sm:w-20"
             />
@@ -180,7 +190,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           {/* chapter still, where the rolling script used to sit */}
           <figure className="relative overflow-hidden rounded-[22px] border border-white/[0.08] shadow-[0_30px_60px_-34px_rgba(0,0,0,0.95)]">
             <img
-              src={asset(`/space/ch${chapter.number}.jpg`)}
+              src={asset(series.still(chapter.number))}
               alt={`Chapter ${chapter.number}: ${chapter.title}`}
               className="aspect-[16/9] w-full object-cover"
             />
@@ -189,7 +199,9 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">
                 {String(chapter.number).padStart(2, "0")} · {chapter.title}
               </span>
-              <span className="text-[9.5px] uppercase tracking-[0.18em] text-white/40">The Sun</span>
+              <span className="text-[9.5px] uppercase tracking-[0.18em] text-white/40">
+                {series.title}
+              </span>
             </figcaption>
           </figure>
 

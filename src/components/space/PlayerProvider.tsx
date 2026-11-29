@@ -8,9 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CHAPTERS } from "@/data/chapters";
+import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { isHeard, markListened } from "@/lib/space/listened";
-import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { asset } from "@/lib/utils";
 
 /**
@@ -22,6 +21,8 @@ import { asset } from "@/lib/utils";
 type EndAction = "next" | "repeat" | "stop";
 
 interface PlayerState {
+  /** which series is loaded */
+  seriesId: string;
   chapterNumber: number;
   playing: boolean;
   elapsed: number;
@@ -36,6 +37,8 @@ interface PlayerState {
   seek: (seconds: number) => void;
   skip: (delta: number) => void;
   selectChapter: (chapterNumber: number, autoplay?: boolean) => void;
+  /** open a chapter of another series, replacing what is loaded */
+  selectSeriesChapter: (seriesId: string, chapterNumber: number, autoplay?: boolean) => void;
   setMuted: (v: boolean) => void;
   setBedOn: (v: boolean) => void;
   setEndAction: (v: EndAction) => void;
@@ -49,6 +52,7 @@ const BED_VOLUME = 0.14;
 const SAVE_EVERY_MS = 2000;
 
 interface SavedPosition {
+  seriesId?: string;
   chapterNumber: number;
   seconds: number;
   bedOn?: boolean;
@@ -80,6 +84,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // its chapter loads, otherwise revisiting a chapter would rewind the user
   const resumeRef = useRef<SavedPosition | null>(readSaved());
   const [restored] = useState<SavedPosition | null>(() => resumeRef.current);
+  const [seriesId, setSeriesId] = useState<string>(
+    () => restored?.seriesId ?? SERIES_LIST[0].id
+  );
   const [chapterNumber, setChapterNumber] = useState(
     () => restored?.chapterNumber ?? 1
   );
@@ -99,23 +106,30 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("pause.endAction", v);
   }, []);
 
-  const hasAudio = Boolean(CHAPTER_AUDIO[`ch${chapterNumber}`]);
+  const series: SeriesMeta =
+    SERIES_LIST.find((x) => x.id === seriesId) ?? SERIES_LIST[0];
+  const audioId = series.audioId(chapterNumber);
+  const hasAudio = Boolean(series.audio[audioId]);
 
   /* ---- the audio element follows the selected chapter ---- */
   useEffect(() => {
     if (!hasAudio) return;
-    const a = new Audio(asset(`/space/chapters/ch${chapterNumber}.mp3`));
+    const a = new Audio(asset(series.track(chapterNumber)));
     a.dataset.chapter = String(chapterNumber);
+    a.dataset.series = series.id;
     a.preload = "metadata";
     a.volume = muted ? 0 : 1;
     audioRef.current = a;
 
     const onTime = () => setElapsed(a.currentTime || 0);
     const onMeta = () => {
-      setDuration(a.duration || CHAPTER_AUDIO[`ch${chapterNumber}`]?.duration || 0);
+      setDuration(a.duration || series.audio[audioId]?.duration || 0);
       // resume where the listener left off, exactly once, then forget it
       const resume = resumeRef.current;
-      const spendable = resume?.chapterNumber === chapterNumber && resume.seconds > 1;
+      const spendable =
+        resume?.chapterNumber === chapterNumber &&
+        (resume.seriesId ?? SERIES_LIST[0].id) === series.id &&
+        resume.seconds > 1;
       resumeRef.current = null;
       if (spendable && resume) {
         a.currentTime = Math.min(resume.seconds, (a.duration || Infinity) - 1);
@@ -134,7 +148,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setActiveCue(-1);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterNumber, hasAudio]);
+  }, [chapterNumber, hasAudio, seriesId]);
 
   /** Ramp an element's volume, so a stop or start is not a hard click. */
   const ramp = useCallback(
@@ -198,8 +212,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (endAction === "next") {
-      const next = CHAPTERS.find((c) => c.number === chapterNumber + 1);
-      if (next && CHAPTER_AUDIO[`ch${next.number}`]) {
+      const next = series.chapterList.find((c) => c.number === chapterNumber + 1);
+      if (next && series.audio[series.audioId(next.number)]) {
         setChapterNumber(next.number);
         return;
       }
@@ -225,16 +239,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- remember the position so a refresh can resume ---- */
   // a ref keeps the timer stable: rebuilding this interval on every
   // timeupdate (4x a second) meant it could fire late or not at all
-  const saveState = useRef({ chapterNumber, bedOn });
+  const saveState = useRef({ seriesId, chapterNumber, bedOn });
   useEffect(() => {
-    saveState.current = { chapterNumber, bedOn };
-  }, [chapterNumber, bedOn]);
+    saveState.current = { seriesId, chapterNumber, bedOn };
+  }, [seriesId, chapterNumber, bedOn]);
 
   useEffect(() => {
     const id = setInterval(() => {
       const a = audioRef.current;
       if (!a) return;
-      const { bedOn: bed } = saveState.current;
+      const { bedOn: bed, seriesId: sid } = saveState.current;
       // only ever persist the chapter that is genuinely loaded, so browsing
       // the list can't overwrite the position of the track you were on
       const ch = Number(a.dataset.chapter);
@@ -242,7 +256,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem(
           SAVE_KEY,
-          JSON.stringify({ chapterNumber: ch, seconds: a.currentTime || 0, bedOn: bed })
+          JSON.stringify({
+            seriesId: a.dataset.series ?? sid,
+            chapterNumber: ch,
+            seconds: a.currentTime || 0,
+            bedOn: bed,
+          })
         );
       } catch {
         /* storage full or blocked, playback still works */
@@ -260,7 +279,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- which script line is live ---- */
   useEffect(() => {
     if (!playing) return;
-    const cues = CHAPTER_AUDIO[`ch${chapterNumber}`]?.cues;
+    const cues = series.audio[audioId]?.cues;
     if (!cues?.length) return;
     for (let i = 0; i < cues.length; i++) {
       const [start, end] = cues[i];
@@ -334,8 +353,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const selectSeriesChapter = useCallback(
+    (nextSeriesId: string, n: number, autoplay = false) => {
+      setSeriesId(nextSeriesId);
+      selectChapter(n, autoplay);
+    },
+    [selectChapter]
+  );
+
   const value = useMemo<PlayerState>(
     () => ({
+      seriesId,
       chapterNumber,
       playing,
       elapsed,
@@ -350,12 +378,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       seek,
       skip,
       selectChapter,
+      selectSeriesChapter,
       setMuted,
       setBedOn,
       setEndAction,
     }),
-    [chapterNumber, playing, elapsed, duration, activeCue, muted, bedOn, endAction,
-     play, pause, toggle, seek, skip, selectChapter, setEndAction]
+    [seriesId, chapterNumber, playing, elapsed, duration, activeCue, muted, bedOn,
+     endAction, play, pause, toggle, seek, skip, selectChapter,
+     selectSeriesChapter, setMuted, setBedOn, setEndAction]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -38,6 +38,7 @@ export default function App() {
 
       {view.screen === "chapter" && (
         <ChapterPlayer
+          seriesId={view.seriesId}
           chapterNumber={view.chapter}
           onBack={() => setView({ screen: "series", seriesId: view.seriesId })}
           onNavigate={(n) => openChapter(view.seriesId, n)}
@@ -45,8 +46,10 @@ export default function App() {
       )}
 
       <MiniPlayer
-        visibleChapter={view.screen === "chapter" ? view.chapter : null}
-        onOpen={(n) => openChapter(view.screen === "home" ? "sun" : view.seriesId, n)}
+        visibleChapter={
+          view.screen === "chapter" ? { seriesId: view.seriesId, chapter: view.chapter } : null
+        }
+        onOpen={(seriesId, n) => openChapter(seriesId, n)}
       />
     </PlayerProvider>
   );
