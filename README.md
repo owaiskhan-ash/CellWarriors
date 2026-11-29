@@ -4,7 +4,7 @@
 
 **Press play. The world can wait.**
 
-A calm audio player for space documentaries. Two voiced series and a third on the way, scored for listening in the dark.
+A calm audio player for space documentaries. Three voiced series, thirty chapters, scored for listening in the dark.
 
 [**Download the Android APK**](https://github.com/owaiskhan-ash/ThePause/releases/latest) · [Source](#run-it) · [Docs](docs/ANDROID.md)
 
@@ -16,7 +16,7 @@ A calm audio player for space documentaries. Two voiced series and a third on th
 
 An ambient documentary player for people who cannot sleep, or do not want to think for a while.
 
-**The Sun** and **The Earth** are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is written but locked, its ten chapters waiting for a narrator. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
+All three are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is the planet next door: a world the same size as ours that took a different path, and what that says about this one. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
 
 Offline-first PWA. Also ships as an Android APK.
 
@@ -30,7 +30,7 @@ npm run build   # static bundle in dist/
 
 ### Features
 
-- Twenty voiced chapters across two series, each with its own artwork, plus a locked third series
+- Thirty voiced chapters across three series, each with its own artwork and narrator
 - Self-scrolling script that follows the narration
 - Floating mini player that keeps playing while you browse
 - Resume where you stopped, across refreshes
