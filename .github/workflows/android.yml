@@ -112,9 +112,17 @@ jobs:
           DEST="the-pause-${{ steps.version.outputs.name }}.apk"
           cp "$OUT" "$DEST"
           ls -lh "$DEST"
-          # prove it is a real, signed APK
+          # prove it is a real, signed APK, and leave the proof in the run summary
           APKSIGNER="$(find "$ANDROID_HOME" -name apksigner | head -n1)"
-          "$APKSIGNER" verify --print-certs "$DEST" | head -n 12
+          {
+            echo "## APK"
+            echo ""
+            echo '```'
+            ls -lh "$DEST"
+            unzip -l "$DEST" | head -n 8
+            "$APKSIGNER" verify --print-certs "$DEST" | head -n 8
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           echo "path=$DEST" >> "$GITHUB_OUTPUT"
 
       - name: Keep the APK as a build artifact
