@@ -1,27 +1,53 @@
 import { useState } from "react";
 import { Home } from "@/components/space/Home";
+import { SeriesPage } from "@/components/space/SeriesPage";
 import { ChapterPlayer } from "@/components/space/ChapterPlayer";
 import { MiniPlayer } from "@/components/space/MiniPlayer";
 import { PlayerProvider } from "@/components/space/PlayerProvider";
+import { SERIES_LIST } from "@/data/series";
+
+type View =
+  | { screen: "home" }
+  | { screen: "series"; seriesId: string }
+  | { screen: "chapter"; seriesId: string; chapter: number };
 
 export default function App() {
-  // null = home. Playback itself lives in the provider, so leaving a chapter
-  // screen does not stop the audio. Only The Sun is written for now, so a
-  // chapter number is still enough to open it.
-  const [chapter, setChapter] = useState<number | null>(null);
+  // Playback lives in the provider, so leaving a chapter screen never stops
+  // the audio. Only The Sun is written, so the chapter list is still the one
+  // shared set; the series id is carried so more series can slot in later.
+  const [view, setView] = useState<View>({ screen: "home" });
+
+  const openSeries = (seriesId: string) => setView({ screen: "series", seriesId });
+  const openChapter = (seriesId: string, chapter: number) =>
+    setView({ screen: "chapter", seriesId, chapter });
+
+  const seriesOf = (id: string) =>
+    SERIES_LIST.find((s) => s.id === id) ?? SERIES_LIST[0];
 
   return (
     <PlayerProvider>
-      {chapter === null ? (
-        <Home onOpen={setChapter} />
-      ) : (
-        <ChapterPlayer
-          chapterNumber={chapter}
-          onBack={() => setChapter(null)}
-          onNavigate={setChapter}
+      {view.screen === "home" && <Home onOpenSeries={openSeries} />}
+
+      {view.screen === "series" && (
+        <SeriesPage
+          series={seriesOf(view.seriesId)}
+          onBack={() => setView({ screen: "home" })}
+          onOpenChapter={(n) => openChapter(view.seriesId, n)}
         />
       )}
-      <MiniPlayer visibleChapter={chapter} onOpen={setChapter} />
+
+      {view.screen === "chapter" && (
+        <ChapterPlayer
+          chapterNumber={view.chapter}
+          onBack={() => setView({ screen: "series", seriesId: view.seriesId })}
+          onNavigate={(n) => openChapter(view.seriesId, n)}
+        />
+      )}
+
+      <MiniPlayer
+        visibleChapter={view.screen === "chapter" ? view.chapter : null}
+        onOpen={(n) => openChapter(view.screen === "home" ? "sun" : view.seriesId, n)}
+      />
     </PlayerProvider>
   );
 }

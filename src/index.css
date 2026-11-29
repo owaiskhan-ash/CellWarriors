@@ -45,7 +45,7 @@ body {
 .lg-rim {
   position: relative;
   /* keep the glass layers (z-index: -1) above this element's own background
-   * but below its content — without a stacking context they can vanish behind
+   * but below its content, without a stacking context they can vanish behind
    * a full-bleed child image */
   isolation: isolate;
 }
@@ -138,5 +138,30 @@ body {
   .animate-pulse-dot,
   .eq-bar {
     animation: none !important;
+  }
+}
+
+/* Script panel: the active line eases into place. The browser's smooth
+ * scrolling already eases, this only softens it further and hides the bar. */
+.script-scroll {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+  /* a little breathing room so the first and last lines can centre */
+  scroll-padding-block: 40%;
+}
+.script-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.script-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.script-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 99px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .script-scroll {
+    scroll-behavior: auto;
   }
 }

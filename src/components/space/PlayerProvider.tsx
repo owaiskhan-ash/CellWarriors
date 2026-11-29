@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { CHAPTERS } from "@/data/chapters";
+import { isHeard, markListened } from "@/lib/space/listened";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 
 /**
@@ -43,6 +44,7 @@ const Ctx = createContext<PlayerState | null>(null);
 
 /** Where the listener was, so a refresh resumes instead of restarting. */
 const SAVE_KEY = "pause.position";
+const BED_VOLUME = 0.14;
 const SAVE_EVERY_MS = 2000;
 
 interface SavedPosition {
@@ -74,7 +76,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const bedRef = useRef<HTMLAudioElement | null>(null);
 
   // read storage once on mount, then consume the saved point the first time
-  // its chapter loads — otherwise revisiting a chapter would rewind the user
+  // its chapter loads, otherwise revisiting a chapter would rewind the user
   const resumeRef = useRef<SavedPosition | null>(readSaved());
   const [restored] = useState<SavedPosition | null>(() => resumeRef.current);
   const [chapterNumber, setChapterNumber] = useState(
@@ -110,7 +112,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onTime = () => setElapsed(a.currentTime || 0);
     const onMeta = () => {
       setDuration(a.duration || CHAPTER_AUDIO[`ch${chapterNumber}`]?.duration || 0);
-      // resume where the listener left off — exactly once, then forget it
+      // resume where the listener left off, exactly once, then forget it
       const resume = resumeRef.current;
       const spendable = resume?.chapterNumber === chapterNumber && resume.seconds > 1;
       resumeRef.current = null;
@@ -133,12 +135,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterNumber, hasAudio]);
 
+  /** Ramp an element's volume, so a stop or start is not a hard click. */
+  const ramp = useCallback(
+    (el: HTMLAudioElement | null, to: number, ms = 220) => {
+      if (!el) return;
+      const from = el.volume;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        // ease out, so most of the move happens immediately
+        el.volume = from + (to - from) * (1 - Math.pow(1 - t, 3));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    []
+  );
+
   /* ---- optional ambient bed, one loop for the whole app ---- */
   useEffect(() => {
     const b = new Audio("/space/bed.mp3");
     b.loop = true;
     b.preload = "auto";
-    b.volume = bedOn ? 0.14 : 0;
+    b.volume = 0;
     bedRef.current = b;
     return () => {
       b.pause();
@@ -148,16 +167,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (bedRef.current) {
-      bedRef.current.volume = bedOn ? 0.14 : 0;
-      if (bedOn && playing) bedRef.current.play().catch(() => {});
-      if (!bedOn) bedRef.current.pause();
+    const b = bedRef.current;
+    if (!b) return;
+    if (bedOn && playing) {
+      b.play().catch(() => {});
+      ramp(b, BED_VOLUME, 420);
+    } else if (!bedOn) {
+      ramp(b, 0, 260);
+      // let the ramp finish before the loop actually stops
+      const id = setTimeout(() => {
+        if (!bedOn) b.pause();
+      }, 300);
+      return () => clearTimeout(id);
     }
-  }, [bedOn, playing]);
+  }, [bedOn, playing, ramp]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = muted ? 0 : 1;
-  }, [muted]);
+    ramp(audioRef.current, muted ? 0 : 1, 140);
+  }, [muted, ramp]);
 
   /* ---- what happens when a chapter runs out ---- */
   const handleEnded = useCallback(() => {
@@ -217,11 +244,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           JSON.stringify({ chapterNumber: ch, seconds: a.currentTime || 0, bedOn: bed })
         );
       } catch {
-        /* storage full or blocked — playback still works */
+        /* storage full or blocked, playback still works */
       }
     }, SAVE_EVERY_MS);
     return () => clearInterval(id);
   }, []);
+
+  /* ---- a chapter that has been heard through counts as listened ---- */
+  useEffect(() => {
+    if (!playing || !hasAudio) return;
+    if (isHeard(elapsed, duration)) markListened(chapterNumber);
+  }, [elapsed, duration, chapterNumber, playing, hasAudio]);
 
   /* ---- which script line is live ---- */
   useEffect(() => {
