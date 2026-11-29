@@ -37,22 +37,29 @@ once, then `npm run android:build`).
 
 ```
 src/
-  main.tsx / App.tsx          entry
+  main.tsx / App.tsx          entry and screen switch
   index.css                   Tailwind v4 + theme tokens + keyframes
   lib/utils.ts                cn() helper
+  lib/space/listened.ts       which chapters have been heard
+  lib/space/timings.ts        generated cue timings, one row per chapter
+  data/chapters.ts            the ten The Sun scripts
+  data/series.ts              series catalogue (The Sun open, The Earth locked)
   components/
     ui/
       apple-tahoe-liquid-glass-button.tsx   LiquidGlass / LiquidGlassButton
     pause/
       GlassCircle.tsx         CSS-only glass buttons (cheap, for small controls)
     space/
-      Home.tsx                series card + chapter list
+      Home.tsx                series chooser
+      SeriesPage.tsx          one series and its chapter list
       ChapterPlayer.tsx       chapter screen (view onto the player provider)
       PlayerProvider.tsx      audio ownership, persistence, transport
-      MiniPlayer.tsx          sticky bar that keeps audio alive across screens
+      MiniPlayer.tsx          floating glass bar that keeps audio alive
 public/
-  night.jpg                   minimal night backdrop
-  audio/                      meadow voice track + rain/waves/wind beds
+  space/                      backdrops, ten chapter stills, voiced tracks,
+                              the ambient bed
+  icons/                      app icons at every size
+  brand/                      logo explorations and the icon master
 tools/                        offline asset generators (numpy/scipy)
 ```
 

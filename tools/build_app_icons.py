@@ -163,7 +163,7 @@ def main() -> None:
     # ---- 3. corners ----------------------------------------------------
     cov = squircle_mask(MASTER, RADIUS)
     # the source tile was drawn on cream, so its own edge is a few px of
-    # orange-through-cream blend sitting *inside* the crop — replace a band
+    # orange-through-cream blend sitting *inside* the crop, replace a band
     outside = grow(cov < 1.0, 12)
     field = fill_radial(field, outside, RADIUS)
     print(f"3. filled {outside.mean() * 100:.1f}% corners, {holes.mean() * 100:.1f}% mark")
@@ -258,7 +258,7 @@ def main() -> None:
     d.text((pad, 26), "THE PAUSE", font=font(26, True), fill=(20, 20, 24))
     d.text(
         (pad, 62),
-        "app icon — picked direction, built out",
+        "app icon, picked direction, built out",
         font=font(20),
         fill=(110, 110, 118),
     )

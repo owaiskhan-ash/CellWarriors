@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "The Pause \u2014 a calm space documentary player",
+  "description": "The Pause, a calm space documentary player",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc -b && vite build",
@@ -12,7 +12,7 @@
     "cap:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:build": "npm run cap:sync && cd android && ./gradlew assembleRelease",
-    "icons": "node tools/make-icons.mjs"
+    "icons": "python3 tools/build_app_icons.py"
   },
   "dependencies": {
     "@capacitor/cli": "^6.2.4",
