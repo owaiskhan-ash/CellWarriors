@@ -8,3 +8,7 @@ dist/
 android/
 android-icons/
 capacitor.config.json.bak
+# signing material must never be committed
+*.jks
+*.keystore
+release.jks

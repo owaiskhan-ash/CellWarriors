@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Pause, Play, SkipForward, X } from "lucide-react";
 import { CHAPTERS } from "@/data/chapters";
 import { usePlayer } from "@/components/space/PlayerProvider";
-import { cn } from "@/lib/utils";
+import { asset, cn } from "@/lib/utils";
 
 /**
  * Floating mini player. Appears whenever something is loaded but the user is
@@ -72,7 +72,7 @@ export function MiniPlayer({
               aria-label={`Open chapter ${chapter.number}: ${chapter.title}`}
             >
               <img
-                src={`/space/ch${chapter.number}.jpg`}
+                src={asset(`/space/ch${chapter.number}.jpg`)}
                 alt=""
                 className="h-10 w-10 shrink-0 rounded-full border border-white/[0.18] object-cover"
               />

@@ -5,7 +5,7 @@ import { useListened } from "@/lib/space/listened";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { Backdrop } from "@/components/space/Home";
 import { ArrowLeft, ArrowRight, Check, Lock, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { asset, cn } from "@/lib/utils";
 
 const runtime = (key: string) => {
   const a = CHAPTER_AUDIO[key];
@@ -54,7 +54,7 @@ export function SeriesPage({
         {/* series head */}
         <section className="flex items-center gap-4 sm:gap-6">
           <img
-            src={series.cover}
+            src={asset(series.cover)}
             alt=""
             className="h-24 w-24 shrink-0 rounded-[20px] object-cover shadow-[0_24px_50px_-24px_rgba(0,0,0,0.95)] sm:h-32 sm:w-32"
           />
@@ -113,7 +113,7 @@ export function SeriesPage({
                   >
                     <span className="relative shrink-0">
                       <img
-                        src={`/space/ch${ch.number}.jpg`}
+                        src={asset(`/space/ch${ch.number}.jpg`)}
                         alt=""
                         loading="lazy"
                         className={cn(

@@ -2,6 +2,7 @@ import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { useListened } from "@/lib/space/listened";
 import { Lock, Play, Sparkles } from "lucide-react";
+import { asset } from "@/lib/utils";
 
 const TAGLINE = "Press play. The world can wait.";
 
@@ -54,7 +55,7 @@ function SeriesCard({
       >
         <span className="relative block aspect-[4/5] w-full">
           <img
-            src={series.cover}
+            src={asset(series.cover)}
             alt=""
             loading="lazy"
             className={[
@@ -182,7 +183,7 @@ export function Backdrop({ image }: { image: string }) {
     <div className="pointer-events-none fixed inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(70%_45%_at_70%_12%,rgba(120,150,220,0.18),transparent_70%),linear-gradient(180deg,#04060c_0%,#081120_55%,#120c14_100%)]" />
       <img
-        src={image}
+        src={asset(image)}
         alt=""
         className="animate-drift absolute inset-0 h-full w-full object-cover opacity-90"
       />

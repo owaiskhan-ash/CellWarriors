@@ -16,7 +16,7 @@ import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
 import { usePlayer } from "@/components/space/PlayerProvider";
-import { cn } from "@/lib/utils";
+import { asset, cn } from "@/lib/utils";
 
 const fmt = (s: number) => {
   if (!isFinite(s) || s < 0) s = 0;
@@ -171,7 +171,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               </p>
             </div>
             <img
-              src="/space/sun.jpg"
+              src={asset("/space/sun.jpg")}
               alt=""
               className="h-16 w-16 shrink-0 rounded-2xl object-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.95)] sm:h-20 sm:w-20"
             />
@@ -180,7 +180,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           {/* chapter still, where the rolling script used to sit */}
           <figure className="relative overflow-hidden rounded-[22px] border border-white/[0.08] shadow-[0_30px_60px_-34px_rgba(0,0,0,0.95)]">
             <img
-              src={`/space/ch${chapter.number}.jpg`}
+              src={asset(`/space/ch${chapter.number}.jpg`)}
               alt={`Chapter ${chapter.number}: ${chapter.title}`}
               className="aspect-[16/9] w-full object-cover"
             />
