@@ -85,7 +85,7 @@ def pill(width: float, height: float, radius: float | None = None) -> Image.Imag
 
 
 def taper_bar(w_top: float, w_bot: float, h: float, soft: float = 0.055) -> Image.Image:
-    """Pill with a slight vertical taper — light-beam feel."""
+    """Pill with a slight vertical taper, light-beam feel."""
     pad = int(round(soft * W * SS * 2))
     w = int(round(max(w_top, w_bot) * SS)) + pad * 2
     hh = int(round(h * SS)) + pad * 2
@@ -244,7 +244,7 @@ def opt_c_horizon() -> Image.Image:
 
 
 def opt_d_halo() -> Image.Image:
-    """The proven bars, but lit — warm bloom behind them."""
+    """The proven bars, but lit, warm bloom behind them."""
     field = rgrad(N, (255, 150, 78), (248, 66, 0), cy=0.5, power=1.0)
     icon = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     icon.paste(field, (0, 0))
@@ -303,7 +303,7 @@ def sheet(rendered: dict[str, Image.Image]) -> Image.Image:
             return ImageFont.load_default()
 
     d.text((pad, 34), "THE PAUSE", font=font(30, True), fill=(20, 20, 24))
-    d.text((pad, 78), "app icon — four directions", font=font(24), fill=(110, 110, 118))
+    d.text((pad, 78), "app icon, four directions", font=font(24), fill=(110, 110, 118))
 
     for i, (key, name, _) in enumerate(MARKS):
         x = pad + i * (S + pad)
