@@ -17,6 +17,8 @@
   "dependencies": {
     "@capacitor/cli": "^6.2.4",
     "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.3",
+    "@erafx-tech/capacitor-media-session-capacitor6": "^4.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.469.0",

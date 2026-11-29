@@ -64,6 +64,36 @@ jobs:
       - name: Add the Android platform
         run: npx cap add android
 
+      # The native media session plugin runs a foreground service and posts a
+      # notification. From Android 13 a notification needs a runtime-granted
+      # permission, and the service needs to declare its type. Capacitor does
+      # not add either of these, so they are merged into the generated
+      # manifest here. It also needs the INTERNET permission to fetch the
+      # artwork the player shows.
+      - name: Grant the media notification its manifest entries
+        run: |
+          set -euo pipefail
+          MAN=android/app/src/main/AndroidManifest.xml
+          python3 - "$MAN" <<'PYEOF'
+          import sys, pathlib
+          p = pathlib.Path(sys.argv[1])
+          xml = p.read_text()
+          perms = [
+            'android.permission.INTERNET',
+            'android.permission.FOREGROUND_SERVICE',
+            'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+            'android.permission.POST_NOTIFICATIONS',
+            'android.permission.WAKE_LOCK',
+          ]
+          missing = [x for x in perms if x not in xml]
+          if missing:
+              block = "".join(f'    <uses-permission android:name="{x}" />\n' for x in missing)
+              xml = xml.replace("<application", block + "\n    <application", 1)
+          p.write_text(xml)
+          print(xml[:700])
+          PYEOF
+          grep -c "uses-permission" "$MAN"
+
       - name: Stamp the version
         id: version
         run: |
