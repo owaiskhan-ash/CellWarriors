@@ -19,7 +19,7 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image="/space/sky.jpg" />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-7 sm:px-8 sm:py-10">
+      <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-7 pb-28 sm:px-8 sm:py-10 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.26em] text-white drop-shadow-[0_1px_14px_rgba(0,0,0,0.5)]">
             <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#ffd9a8)] shadow-[0_0_16px_rgba(255,214,150,0.9)]" />
