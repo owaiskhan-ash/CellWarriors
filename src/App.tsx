@@ -26,7 +26,9 @@ export default function App() {
 
   return (
     <PlayerProvider>
-      {view.screen === "home" && <Home onOpenSeries={openSeries} />}
+      {view.screen === "home" && (
+        <Home onOpenSeries={openSeries} onOpenChapter={openChapter} />
+      )}
 
       {view.screen === "series" && (
         <SeriesPage
