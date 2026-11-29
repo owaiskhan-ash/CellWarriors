@@ -14,7 +14,6 @@ import { CHAPTERS } from "@/data/chapters";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { GlassCircle, GlassPlayButton } from "@/components/still/GlassCircle";
-import { Subtitles } from "@/components/space/Subtitles";
 import { Backdrop } from "@/components/space/Home";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +39,6 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(audioMeta?.duration ?? 0);
-  const [activeCue, setActiveCue] = useState(-1);
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
 
@@ -54,10 +52,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
 
     const onTime = () => setElapsed(a.currentTime || 0);
     const onMeta = () => setDuration(a.duration || audioMeta?.duration || 0);
-    const onEnd = () => {
-      setPlaying(false);
-      setActiveCue(-1);
-    };
+    const onEnd = () => setPlaying(false);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
     a.addEventListener("ended", onEnd);
@@ -79,18 +74,6 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter.number, hasAudio]);
-
-  /* ---- roll-up subtitle tracking ---- */
-  useEffect(() => {
-    const cues = audioMeta?.cues;
-    if (!playing || !cues?.length) return;
-    let next = -1;
-    for (let i = 0; i < cues.length; i++) {
-      const [start, end] = cues[i];
-      if (elapsed >= start && elapsed < end) next = i;
-    }
-    setActiveCue(next);
-  }, [elapsed, playing, audioMeta]);
 
   const toggle = useCallback(() => {
     const a = audioRef.current;
@@ -191,10 +174,21 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
             />
           </div>
 
-          {/* subtitles: three-line roll-up */}
-          <div className="rounded-[22px] border border-white/[0.07] bg-black/25 px-3 py-4 backdrop-blur-sm sm:px-5">
-            <Subtitles cues={chapter.cues.map((c) => c.text)} active={activeCue} />
-          </div>
+          {/* chapter still, where the rolling script used to sit */}
+          <figure className="relative overflow-hidden rounded-[22px] border border-white/[0.08] shadow-[0_30px_60px_-34px_rgba(0,0,0,0.95)]">
+            <img
+              src={`/space/ch${chapter.number}.jpg`}
+              alt={`Chapter ${chapter.number}: ${chapter.title}`}
+              className="aspect-[16/9] w-full object-cover"
+            />
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,6,12,0)_50%,rgba(3,6,12,0.65)_100%)]" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-4">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/70">
+                {String(chapter.number).padStart(2, "0")} · {chapter.title}
+              </span>
+              <span className="text-[9.5px] uppercase tracking-[0.18em] text-white/40">The Sun</span>
+            </figcaption>
+          </figure>
 
           {/* progress */}
           <div>
