@@ -1,30 +1,57 @@
 # Still
 
-A calm, liquid-glass audio player for sleep. One voice track, three ambient
-beds (rain, waves, wind), independent mix sliders, and a fading sleep timer.
+A calm, liquid-glass audio player for sleep, built on the Apple-Tahoe
+liquid-glass engine (real SVG-filter refraction, not just `backdrop-filter`).
 
 ```
-npm run dev   # http://localhost:5173
+npm install
+npm run dev     # http://localhost:5173
+npm run build   # tsc + vite build
 ```
 
-No dependencies. Everything is static HTML/CSS/JS served by `dev-server.mjs`.
+## Stack
 
-## Structure
+- **Vite + React 18 + TypeScript**
+- **Tailwind CSS v4** (`@tailwindcss/postcss`), shadcn-style CSS variables in
+  `src/index.css`
+- **shadcn structure**: `components.json`, `@/*` path alias, UI primitives in
+  `src/components/ui`
+- `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`
+
+## Layout
 
 ```
-index.html          the single screen
-styles.css          liquid-glass design system + layout
-src/app.js          transport, ambient mixer, sleep timer
-audio/              meadow-sleep.wav + generated ambience beds
-assets/hills.jpg    background photography
-tools/              offline asset generators (ambience, ASMR mastering)
+src/
+  main.tsx / App.tsx          entry
+  index.css                   Tailwind v4 + theme tokens + keyframes
+  lib/utils.ts                cn() helper
+  components/
+    ui/
+      apple-tahoe-liquid-glass-button.tsx   LiquidGlass / LiquidGlassButton
+    still/
+      StillPlayer.tsx         the sleep player (cards, mixer, timer)
+public/
+  night.jpg                   minimal night backdrop
+  audio/                      meadow voice track + rain/waves/wind beds
+tools/                        offline asset generators (numpy/scipy)
 ```
 
-## Notes
+## Why `src/components/ui`
 
-- Voice: `voice-01` (masculine narration) at natural pace.
-  Current track: the midnight-meadow passage (`audio/meadow-sleep.wav`).
-  The full 188-word Nature essay remains in `audio/nature-essay.txt`.
-- Ambience beds are synthesised by `tools/make_ambience.py` — loopable
-  22.5 s mono, no third-party samples.
-- Regenerate ambience with `python3 tools/make_ambience.py` (needs numpy/scipy).
+The `components.json` alias maps `ui` to `@/components/ui`. shadcn's CLI writes
+primitives there and app code imports them through the alias, so keeping that
+folder in place means any future `npx shadcn@latest add …` drops files exactly
+where the imports expect them — no manual rewiring. Components composed from
+those primitives live outside it (`components/still`) so generated UI never
+collides with product code.
+
+## Cards
+
+Every card is a `LiquidGlass` surface with `material="clear"` — the pane is
+almost pure refraction. Tuning used here:
+
+- main player: `refraction={26} bezel={28} blur={1} saturation={1.35}`
+- secondary cards: `refraction={18} bezel={22}`
+- buttons: `refraction={7..20}`, `interactive` for spring press/glow
+
+Chromium refracts; other engines fall back to frost automatically.
