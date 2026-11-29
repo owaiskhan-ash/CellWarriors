@@ -12,3 +12,6 @@ capacitor.config.json.bak
 *.jks
 *.keystore
 release.jks
+
+# generated speech chunks and their text, rebuilt by tools/ when needed
+build/

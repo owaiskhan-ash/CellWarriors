@@ -34,9 +34,11 @@ const fmt = (s: number) => {
 function ProgressBar({
   seek,
   skip,
+  accent,
 }: {
   seek: (s: number) => void;
   skip: (d: number) => void;
+  accent: string;
 }) {
   const { elapsed, duration } = usePlayerTime();
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
@@ -147,7 +149,7 @@ function ScriptLines({
  * can update without touching layout. It sits on the slow context, so it steps
  * with the playhead rather than at tick rate.
  */
-function PlayRing({ children }: { children: React.ReactNode }) {
+function PlayRing({ children, accent }: { children: React.ReactNode; accent: string }) {
   const { elapsed, duration } = usePlayerTime();
   const r = 46;
   const c = 2 * Math.PI * r;
@@ -166,7 +168,8 @@ function PlayRing({ children }: { children: React.ReactNode }) {
           cy="50"
           r={r}
           fill="none"
-          stroke="rgba(255,214,150,0.85)"
+          stroke={accent}
+          strokeOpacity="0.9"
           strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -191,6 +194,9 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
   const chapter =
     series.chapterList.find((c) => c.number === chapterNumber) ?? series.chapterList[0];
   const hasAudio = Boolean(series.audio[series.audioId(chapter.number)]);
+  // each series carries its own light: amber for the star, sea for the ground,
+  // sand for the cloud. Everything tinted here reads from that one colour.
+  const accent = series.accent;
 
   // playback state is shared with the mini player and survives navigation
   const {
@@ -288,7 +294,10 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
         >
           <div className="flex items-start justify-between gap-5">
             <div>
-              <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#ffcf9a]/75">
+              <p
+                className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.26em]"
+                style={{ color: accent, opacity: 0.85 }}
+              >
                 {series.title} · Chapter {chapter.number}
               </p>
               <h1 className="text-[26px] font-light leading-tight tracking-tight text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.5)] sm:text-[34px]">
@@ -316,7 +325,10 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,6,12,0.10)_0%,rgba(3,6,12,0)_38%,rgba(3,6,12,0.72)_100%)]" />
             <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
               <span className="flex flex-col gap-1">
-                <span className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#ffcf9a]/80">
+                <span
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.24em]"
+                  style={{ color: accent, opacity: 0.85 }}
+                >
                   {series.title} · {String(chapter.number).padStart(2, "0")}
                 </span>
                 <span className="text-[19px] font-light leading-tight tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.8)] sm:text-[23px]">
@@ -330,7 +342,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
           </figure>
 
           {/* progress */}
-          <ProgressBar seek={seek} skip={skip} />
+          <ProgressBar seek={seek} skip={skip} accent={accent} />
 
           {/* transport */}
           <div className="flex items-center justify-center gap-7 sm:gap-9">
@@ -342,7 +354,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
               <Rewind className="h-[21px] w-[21px]" strokeWidth={1.7} />
             </GlassCircle>
 
-            <PlayRing>
+            <PlayRing accent={accent}>
               <GlassPlayButton
                 onClick={toggle}
                 disabled={!hasAudio}

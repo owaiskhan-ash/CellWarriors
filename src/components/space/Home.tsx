@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
-import { useListened } from "@/lib/space/listened";
+import { heardCount, useListened } from "@/lib/space/listened";
 import { heardSoFar, timeLeft, useResume, type ResumePoint } from "@/lib/space/resume";
-import { Lock, Play, Sparkles } from "lucide-react";
+import { Settings } from "@/components/space/Settings";
+import { Lock, Play, Settings as Gear, Sparkles } from "lucide-react";
 import { asset } from "@/lib/utils";
 
 const TAGLINE = "Press play. The world can wait.";
@@ -219,6 +221,10 @@ export function Home({
   onOpenChapter: (seriesId: string, chapter: number) => void;
 }) {
   const resume = useResume();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // a fresh install has nowhere to resume and nothing marked heard: rather
+  // than an empty screen, say what the app is for
+  const nothingHeard = !resume && !SERIES_LIST.some((s) => heardCount(s.id) > 0);
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
@@ -230,8 +236,18 @@ export function Home({
             <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#ffd9a8)] shadow-[0_0_16px_rgba(255,214,150,0.9)]" />
             The Pause
           </span>
-          <span className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 backdrop-blur-md">
-            {SERIES_LIST.length} series
+          <span className="flex items-center gap-2">
+            <span className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 backdrop-blur-md">
+              {SERIES_LIST.length} series
+            </span>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
+              className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-white/10 bg-white/[0.06] text-white/60 backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.12] hover:text-white"
+            >
+              <Gear className="h-[15px] w-[15px]" strokeWidth={1.9} />
+            </button>
           </span>
         </header>
 
@@ -259,10 +275,23 @@ export function Home({
           </div>
         </section>
 
+        {nothingHeard && (
+          <section className="animate-rise-late rounded-[22px] border border-white/[0.08] bg-white/[0.03] px-5 py-5 text-center">
+            <p className="text-[13px] leading-relaxed text-white/55">
+              Ten minutes a chapter, written to be listened to in the dark.
+            </p>
+            <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-white/30">
+              Start anywhere
+            </p>
+          </section>
+        )}
+
         <p className="mt-auto text-center text-[11px] uppercase tracking-[0.2em] text-white/30">
           {TAGLINE}
         </p>
       </main>
+
+      {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
