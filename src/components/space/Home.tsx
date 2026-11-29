@@ -37,8 +37,8 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
           refraction={28}
           bezel={30}
           blur={1}
-          saturation={1.3}
-          brightness={1.06}
+          saturation={0.85}
+          brightness={1.03}
           interactive
           className="lg-rim animate-rise rounded-[34px] p-6 sm:p-9"
           aria-label="Series one"
@@ -101,6 +101,8 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
             refraction={18}
             bezel={24}
             blur={1}
+            saturation={0.85}
+            brightness={1.02}
             className="lg-rim animate-rise-late rounded-[28px] p-2.5 sm:p-3"
             aria-label="Chapter list"
           >

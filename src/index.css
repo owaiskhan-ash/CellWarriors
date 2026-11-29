@@ -60,7 +60,7 @@ body {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #d9e6f1 74%);
+  background: radial-gradient(circle at 35% 30%, #fff, #e8e2d9 74%);
   border: 1px solid rgb(255 255 255 / 0.85);
   box-shadow: 0 3px 12px rgb(0 0 0 / 0.55);
 }

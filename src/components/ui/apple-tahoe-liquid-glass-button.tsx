@@ -271,7 +271,7 @@ function resolveMotion(motion: GlassMotion | undefined): GlassMotion {
 const MATERIALS = {
   clear: {
     light: { shadowLift: 0.18, highlightRolloff: 0 },
-    dark: { shadowLift: 0.15, highlightRolloff: 0.2 },
+    dark: { shadowLift: 0.13, highlightRolloff: 0.24 },
   },
   regular: {
     // Tuned down from the reference (7.33 / 23 / 21.8): same construction,

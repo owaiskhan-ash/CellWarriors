@@ -41,6 +41,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   const [duration, setDuration] = useState(audioMeta?.duration ?? 0);
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
+  const [activeCue, setActiveCue] = useState(-1);
 
   /* how each chapter should end */
   const [endAction, setEndAction] = useState<"next" | "repeat" | "stop">(() => {
@@ -62,6 +63,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     const onMeta = () => setDuration(a.duration || audioMeta?.duration || 0);
     const onEnd = () => {
       setPlaying(false);
+      setActiveCue(-1);
       if (endAction === "repeat") {
         a.currentTime = 0;
         a.play().catch(() => {});
@@ -93,6 +95,22 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter.number, hasAudio, endAction, onNavigate]);
+
+  /* which script line is being read right now */
+  useEffect(() => {
+    if (!playing) return;
+    const cues = audioMeta?.cues;
+    if (!cues?.length) return;
+    let current = -1;
+    for (let i = 0; i < cues.length; i++) {
+      const [start, end] = cues[i];
+      if (elapsed >= start && elapsed < end) {
+        current = i;
+        break;
+      }
+    }
+    if (current !== -1) setActiveCue(current);
+  }, [elapsed, playing, audioMeta]);
 
   const toggle = useCallback(() => {
     const a = audioRef.current;
@@ -168,8 +186,8 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           refraction={26}
           bezel={28}
           blur={1}
-          saturation={1.3}
-          brightness={1.05}
+          saturation={0.85}
+          brightness={1.02}
           interactive
           className="lg-rim animate-rise flex flex-col gap-5 rounded-[34px] p-5 sm:p-8"
           aria-label="Chapter player"
@@ -335,6 +353,43 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
           </div>
         </LiquidGlass>
 
+        {/* script: follows the audio, highlight on the line being read */}
+        <LiquidGlass
+          material="clear"
+          appearance="dark"
+          refraction={16}
+          bezel={22}
+          blur={1}
+          saturation={0.85}
+          brightness={1.02}
+          className="lg-rim animate-rise-late rounded-[26px] p-5 sm:p-6"
+          aria-label="Chapter script"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
+              Script
+            </h2>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/30">
+              {chapter.cues.length} lines
+            </span>
+          </div>
+          <ol className="m-0 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1">
+            {chapter.cues.map((cue, i) => (
+              <li
+                key={i}
+                data-active={i === activeCue ? "true" : undefined}
+                className={cn(
+                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-all duration-500",
+                  i === activeCue
+                    ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+                    : "text-white/30"
+                )}
+              >
+                {cue.text}
+              </li>
+            ))}
+          </ol>
+        </LiquidGlass>
       </main>
     </div>
   );
