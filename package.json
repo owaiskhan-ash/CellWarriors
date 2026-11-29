@@ -25,6 +25,7 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.4",
     "@tailwindcss/postcss": "^4.1.11",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

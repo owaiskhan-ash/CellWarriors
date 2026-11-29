@@ -4,6 +4,9 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react()],
+  // relative asset URLs, so the same dist/ works on a domain root and inside
+  // the Capacitor WebView; every runtime asset path goes through lib/utils asset()
+  base: "./",
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

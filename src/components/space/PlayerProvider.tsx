@@ -11,6 +11,7 @@ import {
 import { CHAPTERS } from "@/data/chapters";
 import { isHeard, markListened } from "@/lib/space/listened";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
+import { asset } from "@/lib/utils";
 
 /**
  * Playback lives above the router so leaving the chapter screen never stops
@@ -103,7 +104,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- the audio element follows the selected chapter ---- */
   useEffect(() => {
     if (!hasAudio) return;
-    const a = new Audio(`/space/chapters/ch${chapterNumber}.mp3`);
+    const a = new Audio(asset(`/space/chapters/ch${chapterNumber}.mp3`));
     a.dataset.chapter = String(chapterNumber);
     a.preload = "metadata";
     a.volume = muted ? 0 : 1;
@@ -154,7 +155,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   /* ---- optional ambient bed, one loop for the whole app ---- */
   useEffect(() => {
-    const b = new Audio("/space/bed.mp3");
+    const b = new Audio(asset("/space/bed.mp3"));
     b.loop = true;
     b.preload = "auto";
     b.volume = 0;
