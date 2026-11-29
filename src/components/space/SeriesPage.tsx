@@ -1,14 +1,11 @@
-import { CHAPTERS } from "@/data/chapters";
 import type { SeriesMeta } from "@/data/series";
-import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { useListened } from "@/lib/space/listened";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { Backdrop } from "@/components/space/Home";
 import { ArrowLeft, ArrowRight, Check, Lock, Play } from "lucide-react";
 import { asset, cn } from "@/lib/utils";
 
-const runtime = (key: string) => {
-  const a = CHAPTER_AUDIO[key];
+const runtime = (a?: { duration: number }) => {
   if (!a) return "soon";
   const m = Math.floor(a.duration / 60);
   const s = Math.round(a.duration % 60);
@@ -29,8 +26,9 @@ export function SeriesPage({
   onOpenChapter: (n: number) => void;
 }) {
   const { isListened, listened } = useListened();
-  const heard = listened.filter((n) => n <= series.chapters).length;
-  const first = CHAPTERS[0]?.number ?? 1;
+  const heard = listened.filter((n) => n <= chapters.length).length;
+  const chapters = series.chapterList;
+  const first = chapters[0]?.number ?? 1;
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
@@ -47,7 +45,7 @@ export function SeriesPage({
             Series
           </button>
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-            {heard} of {series.chapters} heard
+            {heard} of {chapters.length} heard
           </span>
         </header>
 
@@ -101,8 +99,9 @@ export function SeriesPage({
           aria-label="Chapter list"
         >
           <ol className="m-0 flex list-none flex-col p-0">
-            {CHAPTERS.map((ch) => {
-              const voiced = Boolean(CHAPTER_AUDIO[`ch${ch.number}`]);
+            {chapters.map((ch) => {
+              const track = series.audio[series.audioId(ch.number)];
+              const voiced = Boolean(track);
               const done = isListened(ch.number);
               return (
                 <li key={ch.slug}>
@@ -113,7 +112,7 @@ export function SeriesPage({
                   >
                     <span className="relative shrink-0">
                       <img
-                        src={asset(`/space/ch${ch.number}.jpg`)}
+                        src={asset(series.still(ch.number))}
                         alt=""
                         loading="lazy"
                         className={cn(
@@ -148,7 +147,7 @@ export function SeriesPage({
                       </span>
                       <small className="text-[11px] uppercase tracking-[0.14em] text-white/35">
                         {voiced
-                          ? `voiced · ${runtime(`ch${ch.number}`)}`
+                          ? `voiced · ${runtime(track)}`
                           : "script ready · voicing soon"}
                       </small>
                     </span>

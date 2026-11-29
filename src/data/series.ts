@@ -2,6 +2,12 @@
 // that is not yet written stays locked, so the shape of the app is visible
 // before the content exists.
 
+import type { Chapter } from "@/data/chapters";
+import { CHAPTERS } from "@/data/chapters";
+import { EARTH_CHAPTERS } from "@/data/earth";
+import { CHAPTER_AUDIO } from "@/lib/space/timings";
+import { EARTH_AUDIO } from "@/lib/space/earth-timings";
+
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
   id: string;
@@ -24,6 +30,16 @@ export interface SeriesMeta {
   /** what is coming, shown on a locked card */
   coming: string;
   accent: string;
+  /** the written chapters for this series */
+  chapterList: Chapter[];
+  /** cue timings keyed by audio id, e.g. ch3 or earth-3 */
+  audio: Record<string, { duration: number; cues: [number, number][] }>;
+  /** how an audio id is derived from a chapter number */
+  audioId: (n: number) => string;
+  /** track file for a chapter */
+  track: (n: number) => string;
+  /** chapter still for a chapter */
+  still: (n: number) => string;
 }
 
 export const SERIES_LIST: SeriesMeta[] = [
@@ -41,6 +57,11 @@ export const SERIES_LIST: SeriesMeta[] = [
     locked: false,
     coming: "",
     accent: "#ffb070",
+    chapterList: CHAPTERS,
+    audio: CHAPTER_AUDIO,
+    audioId: (n: number) => `ch${n}`,
+    track: (n: number) => `/space/chapters/ch${n}.mp3`,
+    still: (n: number) => `/space/ch${n}.jpg`,
   },
   {
     id: "earth",
@@ -52,10 +73,15 @@ export const SERIES_LIST: SeriesMeta[] = [
     cover: "/space/earth.jpg",
     backdrop: "/space/earth-sky.jpg",
     chapters: 10,
-    voiced: 0,
-    locked: true,
-    coming: "Locked",
+    voiced: 10,
+    locked: false,
+    coming: "",
     accent: "#8fd6c8",
+    chapterList: EARTH_CHAPTERS,
+    audio: EARTH_AUDIO,
+    audioId: (n: number) => `earth-${n}`,
+    track: (n: number) => `/space/chapters/earth-${n}.mp3`,
+    still: (n: number) => `/space/earth-ch${n}.jpg`,
   },
 ];
 

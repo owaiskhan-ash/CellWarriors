@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, SkipForward, X } from "lucide-react";
-import { CHAPTERS } from "@/data/chapters";
+import { SERIES_LIST } from "@/data/series";
 import { usePlayer } from "@/components/space/PlayerProvider";
 import { asset, cn } from "@/lib/utils";
 
@@ -16,26 +16,37 @@ export function MiniPlayer({
   visibleChapter,
   onOpen,
 }: {
-  /** chapter currently on screen, so the bar can hide itself */
-  visibleChapter: number | null;
-  onOpen: (n: number) => void;
+  /** the screen currently showing a chapter, so the bar can hide itself */
+  visibleChapter: { seriesId: string; chapter: number } | null;
+  onOpen: (seriesId: string, n: number) => void;
 }) {
   const [dismissed, setDismissed] = useState(false);
 
   // reappear when the user starts a different chapter
   useEffect(() => {
     setDismissed(false);
-  }, [visibleChapter]);
+  }, [visibleChapter?.seriesId, visibleChapter?.chapter]);
 
-  const { chapterNumber, playing, elapsed, duration, toggle, selectChapter } =
-    usePlayer();
+  const {
+    seriesId,
+    chapterNumber,
+    playing,
+    elapsed,
+    duration,
+    toggle,
+    selectSeriesChapter,
+  } = usePlayer();
 
-  const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
-  const hidden = visibleChapter === chapterNumber || dismissed;
-  if (hidden) return null;
+  const series = SERIES_LIST.find((x) => x.id === seriesId) ?? SERIES_LIST[0];
+  const chapter =
+    series.chapterList.find((c) => c.number === chapterNumber) ?? series.chapterList[0];
+  const onThisChapter =
+    visibleChapter?.seriesId === seriesId &&
+    visibleChapter?.chapter === chapterNumber;
+  if (onThisChapter || dismissed) return null;
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
-  const next = CHAPTERS.find((c) => c.number === chapterNumber + 1);
+  const next = series.chapterList.find((c) => c.number === chapterNumber + 1);
 
   return (
     <div
@@ -67,12 +78,12 @@ export function MiniPlayer({
           <div className="flex items-center gap-2.5 p-1.5 pl-1.5">
             <button
               type="button"
-              onClick={() => onOpen(chapterNumber)}
+              onClick={() => onOpen(seriesId, chapterNumber)}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full text-left focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none"
               aria-label={`Open chapter ${chapter.number}: ${chapter.title}`}
             >
               <img
-                src={asset(`/space/ch${chapter.number}.jpg`)}
+                src={asset(series.still(chapter.number))}
                 alt=""
                 className="h-10 w-10 shrink-0 rounded-full border border-white/[0.18] object-cover"
               />
@@ -92,7 +103,7 @@ export function MiniPlayer({
               {next && (
                 <button
                   type="button"
-                  onClick={() => selectChapter(next.number, true)}
+                  onClick={() => selectSeriesChapter(seriesId, next.number, true)}
                   aria-label="Next chapter"
                   className="hidden h-8 w-8 cursor-pointer place-items-center rounded-full text-white/55 transition-colors hover:bg-white/[0.12] hover:text-white sm:grid"
                 >

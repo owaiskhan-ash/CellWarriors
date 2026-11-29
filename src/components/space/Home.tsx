@@ -108,8 +108,8 @@ function SeriesCard({
                 <>
                   <Play className="h-2.5 w-2.5 fill-current" strokeWidth={0} />
                   {progress > 0
-                    ? `${progress} of ${series.chapters} heard`
-                    : `${series.chapters} chapters`}
+                    ? `${progress} of ${series.chapterList.length} heard`
+                    : `${series.chapterList.length} chapters`}
                 </>
               ) : (
                 <>
@@ -162,7 +162,9 @@ export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
               <SeriesCard
                 key={series.id}
                 series={series}
-                progress={listened.filter((n) => n <= series.chapters).length}
+                progress={
+                  listened.filter((n) => n <= series.chapterList.length).length
+                }
                 onOpen={onOpenSeries}
                 delay={i === 0 ? "animate-rise" : "animate-rise-late"}
               />
