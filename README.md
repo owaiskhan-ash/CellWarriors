@@ -2,7 +2,7 @@
 
 **Press play. The world can wait.**
 
-A calm documentary audio player — a small place to stop moving for a while.
+A calm documentary audio player, a small place to stop moving for a while.
 Series one, **The Sun**, is ten chapters on how our star formed, how it makes
 light, and what becomes of it. Each chapter has its own cinematic still, voiced
 narration, and a follow-along script.
@@ -61,13 +61,13 @@ tools/                        offline asset generators (numpy/scipy)
 The `components.json` alias maps `ui` to `@/components/ui`. shadcn's CLI writes
 primitives there and app code imports them through the alias, so keeping that
 folder in place means any future `npx shadcn@latest add …` drops files exactly
-where the imports expect them — no manual rewiring. Components composed from
+where the imports expect them, no manual rewiring. Components composed from
 those primitives live outside it (`components/space`, `components/pause`) so generated UI never
 collides with product code.
 
 ## Cards
 
-Every card is a `LiquidGlass` surface with `material="clear"` — the pane is
+Every card is a `LiquidGlass` surface with `material="clear"`, the pane is
 almost pure refraction. Tuning used here:
 
 - main player: `refraction={26} bezel={28} blur={1} saturation={1.35}`

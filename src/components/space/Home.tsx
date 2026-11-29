@@ -1,29 +1,23 @@
-import { CHAPTERS } from "@/data/chapters";
-import { SERIES_LIST, SUN_SERIES, type SeriesMeta } from "@/data/series";
-import { CHAPTER_AUDIO } from "@/lib/space/timings";
+import { SERIES_LIST, type SeriesMeta } from "@/data/series";
 import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
-import { ArrowRight, Lock, Play, Sparkles } from "lucide-react";
+import { useListened } from "@/lib/space/listened";
+import { Lock, Play, Sparkles } from "lucide-react";
 
 const TAGLINE = "Press play. The world can wait.";
 
-const chapterMinutes = (slugKey: string) => {
-  const a = CHAPTER_AUDIO[slugKey];
-  if (!a) return "soon";
-  const m = Math.floor(a.duration / 60);
-  const s = Math.round(a.duration % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
-};
-
 // --------------------------------------------------------------------------
-// series card — the pickable unit on the home screen
+// series card, the pickable unit on the home screen
 // --------------------------------------------------------------------------
 
 function SeriesCard({
   series,
+  progress,
   onOpen,
   delay,
 }: {
   series: SeriesMeta;
+  /** how many of its chapters have been heard */
+  progress: number;
   onOpen: (id: string) => void;
   delay: string;
 }) {
@@ -52,7 +46,9 @@ function SeriesCard({
         disabled={series.locked}
         onClick={() => open && onOpen(series.id)}
         aria-label={
-          open ? `Open ${series.title}` : `${series.title} — ${series.coming}`
+          open
+            ? `Open ${series.title}`
+            : `${series.title}, locked, ${series.coming}`
         }
         className={open ? "cursor-pointer" : "cursor-not-allowed"}
       >
@@ -110,7 +106,9 @@ function SeriesCard({
               {open ? (
                 <>
                   <Play className="h-2.5 w-2.5 fill-current" strokeWidth={0} />
-                  {series.chapters} chapters ready
+                  {progress > 0
+                    ? `${progress} of ${series.chapters} heard`
+                    : `${series.chapters} chapters`}
                 </>
               ) : (
                 <>
@@ -130,13 +128,12 @@ function SeriesCard({
 // home
 // --------------------------------------------------------------------------
 
-export function Home({ onOpen }: { onOpen: (number: number) => void }) {
-  const hasAudio = Object.keys(CHAPTER_AUDIO).length;
-  const progress = Math.round((hasAudio / CHAPTERS.length) * 100);
+export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
+  const { listened } = useListened();
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
-      <Backdrop image={SUN_SERIES.backdrop} />
+      <Backdrop image="/space/sky.jpg" />
 
       <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-7 px-4 py-7 pb-28 sm:px-8 sm:py-10 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
@@ -145,12 +142,11 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
             The Pause
           </span>
           <span className="rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 backdrop-blur-md">
-            {SERIES_LIST.length} series · 1 open
+            {SERIES_LIST.length} series
           </span>
         </header>
 
-        {/* ---- series selection ---- */}
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between px-1">
             <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
               Series
@@ -165,95 +161,12 @@ export function Home({ onOpen }: { onOpen: (number: number) => void }) {
               <SeriesCard
                 key={series.id}
                 series={series}
-                onOpen={() => {
-                  if (!series.locked) onOpen(1);
-                }}
+                progress={listened.filter((n) => n <= series.chapters).length}
+                onOpen={onOpenSeries}
                 delay={i === 0 ? "animate-rise" : "animate-rise-late"}
               />
             ))}
           </div>
-        </section>
-
-        {/* ---- the open series ---- */}
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3 px-1">
-            <div className="min-w-0">
-              <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
-                {SUN_SERIES.title}
-              </h2>
-              <p className="mt-1.5 max-w-md text-[12px] leading-relaxed text-white/45">
-                {SUN_SERIES.blurb}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpen(1)}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-[12.5px] font-semibold text-[#0d1a29] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
-              Start chapter one
-            </button>
-          </div>
-        </section>
-
-        {/* ---- chapters ---- */}
-        <section className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
-              Chapters
-            </h2>
-            <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/30">
-              {CHAPTERS.length} · {progress}% voiced
-            </span>
-          </div>
-
-          <LiquidGlass
-            material="clear"
-            appearance="dark"
-            refraction={18}
-            bezel={24}
-            blur={1}
-            saturation={0.85}
-            brightness={1.02}
-            className="lg-rim animate-rise-late rounded-[28px] p-2.5 sm:p-3"
-            aria-label="Chapter list"
-          >
-            <ol className="m-0 flex list-none flex-col p-0">
-              {CHAPTERS.map((ch) => {
-                const voiced = Boolean(CHAPTER_AUDIO[`ch${ch.number}`]);
-                return (
-                  <li key={ch.slug}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(ch.number)}
-                      className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors duration-200 hover:bg-white/[0.06]"
-                    >
-                      <img
-                        src={`/space/ch${ch.number}.jpg`}
-                        alt=""
-                        loading="lazy"
-                        className="h-12 w-[76px] shrink-0 rounded-xl border border-white/[0.10] object-cover shadow-[0_12px_24px_-14px_rgba(0,0,0,0.95)]"
-                      />
-                      <span className="w-6 shrink-0 text-center text-[12px] font-medium tabular-nums text-white/30">
-                        {String(ch.number).padStart(2, "0")}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <b className="truncate text-[14px] font-medium tracking-[0.01em] text-white">
-                          {ch.title}
-                        </b>
-                        <small className="text-[11px] uppercase tracking-[0.14em] text-white/35">
-                          {voiced
-                            ? `voiced · ${chapterMinutes(`ch${ch.number}`)}`
-                            : "script ready · voicing soon"}
-                        </small>
-                      </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-white/25 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/60" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </LiquidGlass>
         </section>
 
         <p className="mt-auto text-center text-[11px] uppercase tracking-[0.2em] text-white/30">

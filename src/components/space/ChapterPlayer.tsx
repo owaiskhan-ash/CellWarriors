@@ -64,7 +64,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      // don't steal Space from a focused control — it would double-fire
+      // don't steal Space from a focused control, it would double-fire
       if (el?.closest("button, [role='slider'], a, [tabindex='0']")) return;
       if (e.code === "Space") {
         e.preventDefault();
@@ -84,6 +84,43 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
     toggleRef.current = toggle;
     skipRef.current = skip;
   }, [toggle, skip]);
+
+  /* ---- script follows the voice ---- */
+  const scriptRef = useRef<HTMLOListElement | null>(null);
+  const cueRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const cues = chapter.cues;
+  const timings = CHAPTER_AUDIO[`ch${chapter.number}`]?.cues;
+
+  // How long before a cue starts the scroll should begin. The scroll takes
+  // this long too, so the incoming line is centred just as it is spoken, and
+  // the movement is already underway, never a jump.
+  const LEAD = 0.9;
+
+  const leadCue = useMemo(() => {
+    if (!timings?.length) return activeCue;
+    for (let i = 0; i < timings.length; i++) {
+      // switch to the next line LEAD seconds before it starts
+      if (elapsed < timings[i][0] - LEAD) return Math.max(0, i - 1);
+    }
+    return timings.length - 1;
+  }, [elapsed, timings, activeCue]);
+
+  useEffect(() => {
+    const list = scriptRef.current;
+    if (!list) return;
+    const index = Math.max(0, leadCue);
+    const el = cueRefs.current[index];
+    if (!el) return;
+
+    const target =
+      el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2;
+    // ease in-out: the browser animates scroll-behavior, this just chooses when
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({
+      top: Math.max(0, target),
+      behavior: reduce ? "auto" : "smooth",
+    });
+  }, [leadCue]);
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
   const prev = useMemo(() => CHAPTERS.find((c) => c.number === chapter.number - 1), [chapter.number]);
@@ -308,13 +345,19 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
               {chapter.cues.length} lines
             </span>
           </div>
-          <ol className="m-0 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1">
-            {chapter.cues.map((cue, i) => (
+          <ol
+            ref={scriptRef}
+            className="script-scroll m-0 flex max-h-[320px] list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1"
+          >
+            {cues.map((cue, i) => (
               <li
                 key={i}
+                ref={(el) => {
+                  cueRefs.current[i] = el;
+                }}
                 data-active={i === activeCue ? "true" : undefined}
                 className={cn(
-                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-all duration-500",
+                  "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-[background-color,color,opacity] duration-700 ease-out",
                   i === activeCue
                     ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
                     : "text-white/30"

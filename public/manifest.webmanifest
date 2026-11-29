@@ -1,7 +1,7 @@
 {
   "name": "The Pause",
   "short_name": "The Pause",
-  "description": "A calm documentary audio series. Press play \u2014 the world can wait.",
+  "description": "A calm documentary audio series. Press play, the world can wait.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#05080f",
