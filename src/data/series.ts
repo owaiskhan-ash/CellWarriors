@@ -21,8 +21,10 @@ export interface SeriesMeta {
   /** the longer pitch, shown when the series is open */
   blurb: string;
   cover: string;
-  /** background wash for the series screen */
+  /** background wash for the series screen, wide screens */
   backdrop: string;
+  /** portrait cut of the same wash, for phones */
+  backdropMobile: string;
   /** number of chapters that exist */
   chapters: number;
   /** number voiced so far */
@@ -54,6 +56,7 @@ export const SERIES_LIST: SeriesMeta[] = [
       "Ten chapters on our star: how it was born out of a cloud of gas, how it makes its light, what its surface is doing, and what will become of it. Written to be listened to slowly, in the dark.",
     cover: "/space/sun.jpg",
     backdrop: "/space/sky.jpg",
+    backdropMobile: "/space/sky-mobile.jpg",
     chapters: 10,
     voiced: 10,
     locked: false,
@@ -74,6 +77,7 @@ export const SERIES_LIST: SeriesMeta[] = [
       "The story of the ground under everything: how a molten ball cooled into oceans, how rock became soil, how a thin skin of life rearranged the whole planet, and what it is doing now.",
     cover: "/space/earth.jpg",
     backdrop: "/space/earth-sky.jpg",
+    backdropMobile: "/space/earth-sky-mobile.jpg",
     chapters: 10,
     voiced: 10,
     locked: false,
@@ -94,6 +98,7 @@ export const SERIES_LIST: SeriesMeta[] = [
       "Ten chapters on the planet next door: how the morning star was found, why its surface melts lead, what happened to its water, and what it says about the world we live on.",
     cover: "/space/venus.jpg",
     backdrop: "/space/venus-sky.jpg",
+    backdropMobile: "/space/venus-sky-mobile.jpg",
     chapters: 10,
     voiced: 0,
     locked: true,
