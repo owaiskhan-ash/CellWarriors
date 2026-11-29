@@ -85,6 +85,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
     rate,
     setRate,
     sleepLeft,
+    sleepMinutes,
     setSleepMinutes,
     bedOn,
     setBedOn,
@@ -156,14 +157,17 @@ export function Settings({ onClose }: { onClose: () => void }) {
           icon={<Moon className="h-4 w-4" strokeWidth={1.8} />}
           title="Sleep timer"
           note={
-            "Fades out and stops when the time is up. " +
-            (sleepLeft !== null ? `${Math.ceil(sleepLeft / 60)} min left.` : "")
+            sleepLeft !== null
+              ? `Fading out in ${Math.max(1, Math.ceil(sleepLeft / 60))} min. Tap off to cancel.`
+              : "Fades out over the last half minute, then stops."
           }
         >
           {SLEEPS.map((s) => (
             <Chip
               key={s.label}
-              active={false}
+              // the picked duration stays lit while it runs, and only one chip
+              // can ever be lit
+              active={sleepMinutes === s.minutes}
               onClick={() => setSleepMinutes(s.minutes)}
             >
               {s.label}
