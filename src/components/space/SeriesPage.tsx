@@ -33,7 +33,7 @@ export function SeriesPage({
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
-      <Backdrop image={series.backdrop} />
+      <Backdrop image={series.backdrop} mobile={series.backdropMobile} />
 
       <main className="relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 py-6 pb-28 sm:px-8 sm:py-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">

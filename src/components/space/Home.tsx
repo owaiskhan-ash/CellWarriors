@@ -142,7 +142,7 @@ export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
-      <Backdrop image="/space/sky.jpg" />
+      <Backdrop image="/space/sky.jpg" mobile="/space/sky-mobile.jpg" />
 
       <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-7 px-4 py-7 pb-28 sm:px-8 sm:py-10 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
@@ -185,15 +185,25 @@ export function Home({ onOpenSeries }: { onOpenSeries: (id: string) => void }) {
   );
 }
 
-export function Backdrop({ image }: { image: string }) {
+export function Backdrop({ image, mobile }: { image: string; mobile?: string }) {
   return (
     <div className="pointer-events-none fixed inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(70%_45%_at_70%_12%,rgba(120,150,220,0.18),transparent_70%),linear-gradient(180deg,#04060c_0%,#081120_55%,#120c14_100%)]" />
-      <img
-        src={asset(image)}
-        alt=""
-        className="animate-drift absolute inset-0 h-full w-full object-cover opacity-90"
-      />
+      <picture>
+        {/* a phone is tall: the wide still is cropped hard, so it gets a
+            portrait cut rendered for that shape instead */}
+        {mobile && (
+          <source
+            media="(orientation: portrait) and (max-width: 820px)"
+            srcSet={asset(mobile)}
+          />
+        )}
+        <img
+          src={asset(image)}
+          alt=""
+          className="animate-drift absolute inset-0 h-full w-full object-cover opacity-90"
+        />
+      </picture>
       <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_45%,transparent_40%,rgba(1,3,8,0.55)_100%)]" />
     </div>
   );
