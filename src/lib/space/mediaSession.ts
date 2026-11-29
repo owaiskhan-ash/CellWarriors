@@ -45,10 +45,45 @@ const useNative = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "a
 
 export const mediaSessionAvailable = (): boolean => useNative || webApi() !== null;
 
+/**
+ * Artwork the native side can actually load.
+ *
+ * The plugin runs in the Android process, not the WebView, so it fetches
+ * artwork itself. Our images live on the WebView's local server, whose URL
+ * native code cannot reach, so on Android the artwork is inlined as a data
+ * URI instead. A cover is already downscaled for the notification, so the
+ * base64 cost is worth the icon being there.
+ */
+async function nativeArtwork(
+  artwork: MediaMetadataFields["artwork"]
+): Promise<MediaMetadataFields["artwork"]> {
+  if (!useNative) return artwork;
+  const inlined = await Promise.all(
+    artwork.map(async (img, index) => {
+      // only the wide chapter still, the cover is not worth a second round trip
+      if (index > 0) return null;
+      try {
+        const res = await fetch(img.src);
+        const blob = await res.blob();
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return { ...img, src: `data:image/jpeg;base64,${btoa(binary)}` };
+      } catch {
+        return null;
+      }
+    })
+  );
+  const usable = inlined.filter((x): x is NonNullable<typeof x> => x !== null);
+  return usable.length ? usable : artwork;
+}
+
 export async function setMetadata(fields: MediaMetadataFields): Promise<void> {
   if (useNative) {
     try {
-      await Native.setMetadata(fields);
+      await Native.setMetadata({ ...fields, artwork: await nativeArtwork(fields.artwork) });
     } catch {
       /* bridge missing, nothing to show */
     }
