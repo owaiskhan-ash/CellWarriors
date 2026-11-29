@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -61,20 +61,29 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
   /* keyboard: space toggles, arrows skip */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      // don't steal Space from a focused control — it would double-fire
+      if (el?.closest("button, [role='slider'], a, [tabindex='0']")) return;
       if (e.code === "Space") {
         e.preventDefault();
-        toggle();
+        toggleRef.current();
       }
-      if (e.code === "ArrowLeft") skip(-15);
-      if (e.code === "ArrowRight") skip(15);
+      if (e.code === "ArrowLeft") skipRef.current(-15);
+      if (e.code === "ArrowRight") skipRef.current(15);
       if (e.code === "Escape") onBack();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toggle]);
+  }, [onBack]);
+
+  const toggleRef = useRef(toggle);
+  const skipRef = useRef(skip);
+  useEffect(() => {
+    toggleRef.current = toggle;
+    skipRef.current = skip;
+  }, [toggle, skip]);
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
   const prev = useMemo(() => CHAPTERS.find((c) => c.number === chapter.number - 1), [chapter.number]);
@@ -255,7 +264,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
                 onClick={() => {
                   if (!prev) return;
                   onNavigate(prev.number);
-                  selectChapter(prev.number);
+                  selectChapter(prev.number, playing);
                 }}
                 aria-label="Previous chapter"
                 className={cn("h-10 w-10", !prev && "cursor-not-allowed opacity-30")}
@@ -267,7 +276,7 @@ export function ChapterPlayer({ chapterNumber, onBack, onNavigate }: Props) {
                 onClick={() => {
                   if (!next) return;
                   onNavigate(next.number);
-                  selectChapter(next.number);
+                  selectChapter(next.number, playing);
                 }}
                 aria-label="Next chapter"
                 className={cn("h-10 w-10", !next && "cursor-not-allowed opacity-30")}

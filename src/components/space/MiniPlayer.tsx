@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Pause, Play, X, SkipForward } from "lucide-react";
 import { CHAPTERS } from "@/data/chapters";
 import { usePlayer } from "@/components/space/PlayerProvider";
@@ -15,6 +16,12 @@ export function MiniPlayer({
   visibleChapter: number | null;
   onOpen: (n: number) => void;
 }) {
+  const [dismissed, setDismissed] = useState(false);
+
+  // reappear when the user starts a different chapter
+  useEffect(() => {
+    setDismissed(false);
+  }, [visibleChapter]);
   const {
     chapterNumber,
     playing,
@@ -25,7 +32,7 @@ export function MiniPlayer({
   } = usePlayer();
 
   const chapter = CHAPTERS.find((c) => c.number === chapterNumber) ?? CHAPTERS[0];
-  const hidden = visibleChapter === chapterNumber;
+  const hidden = visibleChapter === chapterNumber || dismissed;
   if (hidden) return null;
 
   const progress = duration ? Math.min(100, (elapsed / duration) * 100) : 0;
@@ -70,7 +77,7 @@ export function MiniPlayer({
             {next && (
               <button
                 type="button"
-                onClick={() => selectChapter(next.number)}
+                onClick={() => selectChapter(next.number, true)}
                 aria-label="Next chapter"
                 className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
               >
@@ -91,8 +98,8 @@ export function MiniPlayer({
             </button>
             <button
               type="button"
-              onClick={() => onOpen(chapterNumber)}
-              aria-label="Close mini player"
+              onClick={() => setDismissed(true)}
+              aria-label="Hide mini player"
               className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-white/35 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" strokeWidth={1.9} />

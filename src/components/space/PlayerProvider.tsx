@@ -33,7 +33,7 @@ interface PlayerState {
   toggle: () => void;
   seek: (seconds: number) => void;
   skip: (delta: number) => void;
-  selectChapter: (chapterNumber: number) => void;
+  selectChapter: (chapterNumber: number, autoplay?: boolean) => void;
   setMuted: (v: boolean) => void;
   setBedOn: (v: boolean) => void;
   setEndAction: (v: EndAction) => void;
@@ -73,9 +73,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const bedRef = useRef<HTMLAudioElement | null>(null);
 
-  const restored = useRef<SavedPosition | null>(readSaved());
+  // read storage once on mount, then consume the saved point the first time
+  // its chapter loads — otherwise revisiting a chapter would rewind the user
+  const resumeRef = useRef<SavedPosition | null>(readSaved());
+  const [restored] = useState<SavedPosition | null>(() => resumeRef.current);
   const [chapterNumber, setChapterNumber] = useState(
-    () => restored.current?.chapterNumber ?? 1
+    () => restored?.chapterNumber ?? 1
   );
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -99,6 +102,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hasAudio) return;
     const a = new Audio(`/space/chapters/ch${chapterNumber}.mp3`);
+    a.dataset.chapter = String(chapterNumber);
     a.preload = "metadata";
     a.volume = muted ? 0 : 1;
     audioRef.current = a;
@@ -106,13 +110,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onTime = () => setElapsed(a.currentTime || 0);
     const onMeta = () => {
       setDuration(a.duration || CHAPTER_AUDIO[`ch${chapterNumber}`]?.duration || 0);
-      // resume where the listener left off, once only
-      const resume = restored.current;
-      if (resume && resume.chapterNumber === chapterNumber && resume.seconds > 1) {
+      // resume where the listener left off — exactly once, then forget it
+      const resume = resumeRef.current;
+      const spendable = resume?.chapterNumber === chapterNumber && resume.seconds > 1;
+      resumeRef.current = null;
+      if (spendable && resume) {
         a.currentTime = Math.min(resume.seconds, (a.duration || Infinity) - 1);
         setElapsed(a.currentTime);
       }
-      restored.current = null;
     };
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
@@ -190,21 +195,33 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [chapterNumber]);
 
   /* ---- remember the position so a refresh can resume ---- */
+  // a ref keeps the timer stable: rebuilding this interval on every
+  // timeupdate (4x a second) meant it could fire late or not at all
+  const saveState = useRef({ chapterNumber, bedOn });
+  useEffect(() => {
+    saveState.current = { chapterNumber, bedOn };
+  }, [chapterNumber, bedOn]);
+
   useEffect(() => {
     const id = setInterval(() => {
       const a = audioRef.current;
-      const seconds = a?.currentTime ?? elapsed;
+      if (!a) return;
+      const { bedOn: bed } = saveState.current;
+      // only ever persist the chapter that is genuinely loaded, so browsing
+      // the list can't overwrite the position of the track you were on
+      const ch = Number(a.dataset.chapter);
+      if (!ch) return;
       try {
         localStorage.setItem(
           SAVE_KEY,
-          JSON.stringify({ chapterNumber, seconds, bedOn })
+          JSON.stringify({ chapterNumber: ch, seconds: a.currentTime || 0, bedOn: bed })
         );
       } catch {
         /* storage full or blocked — playback still works */
       }
     }, SAVE_EVERY_MS);
     return () => clearInterval(id);
-  }, [chapterNumber, elapsed, bedOn]);
+  }, []);
 
   /* ---- which script line is live ---- */
   useEffect(() => {
@@ -223,8 +240,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ---- transport ---- */
   const play = useCallback(
     (target?: number) => {
-      if (target != null && target !== chapterNumber) {
-        setChapterNumber(target);
+      const n = target ?? chapterNumber;
+      if (n !== chapterNumber) {
+        // load the requested chapter and let it start once mounted
+        setChapterNumber(n);
+        setElapsed(0);
+        setActiveCue(-1);
+        setPlaying(true);
+        setTimeout(() => {
+          audioRef.current?.play().catch(() => {});
+          if (bedOn) bedRef.current?.play().catch(() => {});
+        }, 60);
         return;
       }
       audioRef.current?.play().catch(() => {});
@@ -261,13 +287,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [seek]
   );
 
-  const selectChapter = useCallback((n: number) => {
+  /** Load a chapter. Does not start playback unless asked, so merely opening
+   *  a chapter screen never surprises the listener with sound. */
+  const selectChapter = useCallback((n: number, autoplay = false) => {
     setChapterNumber(n);
-    setPlaying(true);
-    // play() runs once the new element mounts
-    setTimeout(() => audioRef.current?.play().catch(() => {}), 60);
     setElapsed(0);
     setActiveCue(-1);
+    if (autoplay) {
+      setPlaying(true);
+      // the element for the new chapter mounts on the next commit
+      setTimeout(() => audioRef.current?.play().catch(() => {}), 60);
+    }
   }, []);
 
   const value = useMemo<PlayerState>(
