@@ -16,7 +16,7 @@ import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
 import { usePlayer, usePlayerTime } from "@/components/space/PlayerProvider";
 import { asset, cn } from "@/lib/utils";
-import { spokenLength } from "@/lib/space/timings";
+import { spokenLength } from "@/lib/space/format";
 import type { Chapter } from "@/data/chapters";
 
 const fmt = (s: number) => {

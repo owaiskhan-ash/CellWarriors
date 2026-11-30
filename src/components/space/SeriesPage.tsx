@@ -6,13 +6,11 @@ import { LiquidGlass } from "@/components/ui/apple-tahoe-liquid-glass-button";
 import { Backdrop } from "@/components/space/Home";
 import { ArrowLeft, ArrowRight, Check, Download, Loader2, Lock, Play, Trash2 } from "lucide-react";
 import { asset, cn } from "@/lib/utils";
+import { clockLength } from "@/lib/space/format";
 
-const runtime = (a?: { duration: number }) => {
-  if (!a) return "soon";
-  const m = Math.floor(a.duration / 60);
-  const s = Math.round(a.duration % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
-};
+// one formatter for the whole app, so the list and the player can never
+// disagree about how long a chapter is
+const runtime = (a?: { duration: number }) => clockLength(a) || "soon";
 
 /**
  * One series. The chapter list lives here rather than on the home screen, so
