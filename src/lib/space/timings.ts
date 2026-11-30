@@ -23,3 +23,25 @@ export const CHAPTER_AUDIO: Record<string, ChapterAudio> = {
   ch9: { duration: 116.21, cues: [[0.0,15.34],[15.34,36.0],[36.0,47.9],[47.9,67.31],[67.31,80.78],[81.63,88.11],[88.11,95.41],[95.41,104.32],[104.32,110.13],[110.13,116.21]] },
   ch10: { duration: 122.4, cues: [[0.0,6.37],[6.37,18.72],[18.72,28.08],[28.08,36.64],[37.49,48.69],[48.69,63.37],[63.37,74.57],[75.42,93.24],[93.24,110.09],[110.09,122.4]] },
 };
+
+/**
+ * How long a chapter actually runs, as the player should show it.
+ *
+ * The catalogue used to carry a hand written "3 min" per chapter and it drifted
+ * from the audio: the Sun and Earth both claimed five minutes for tracks that
+ * run between one and a half and three and a half. The measured duration was
+ * already here, so the label is derived from it instead of being typed by hand.
+ * A chapter with no track yet reports nothing and callers fall back to their
+ * own copy.
+ */
+export function spokenLength(audio?: ChapterAudio): string {
+  if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return "";
+  // round to the nearest second first, so 59.6 seconds reads as a minute
+  // rather than as "60 sec"
+  const total = Math.round(audio.duration);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  if (m === 0) return `${s} sec`;
+  if (s === 0) return `${m} min`;
+  return `${m} min ${String(s).padStart(2, "0")} sec`;
+}

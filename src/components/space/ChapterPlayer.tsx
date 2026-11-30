@@ -16,6 +16,7 @@ import { GlassCircle, GlassPlayButton } from "@/components/pause/GlassCircle";
 import { Backdrop } from "@/components/space/Home";
 import { usePlayer, usePlayerTime } from "@/components/space/PlayerProvider";
 import { asset, cn } from "@/lib/utils";
+import { spokenLength } from "@/lib/space/timings";
 import type { Chapter } from "@/data/chapters";
 
 const fmt = (s: number) => {
@@ -193,7 +194,10 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
   const series = SERIES_LIST.find((s) => s.id === seriesId) ?? SERIES_LIST[0];
   const chapter =
     series.chapterList.find((c) => c.number === chapterNumber) ?? series.chapterList[0];
-  const hasAudio = Boolean(series.audio[series.audioId(chapter.number)]);
+  const trackAudio = series.audio[series.audioId(chapter.number)];
+  const hasAudio = Boolean(trackAudio);
+  // the real running time of the audio, not a hand typed guess
+  const length = spokenLength(trackAudio) || chapter.minutes;
   // each series carries its own light: amber for the star, sea for the ground,
   // sand for the cloud. Everything tinted here reads from that one colour.
   const accent = series.accent;
@@ -304,7 +308,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
                 {chapter.title}
               </h1>
               <p className="mt-2 text-[12px] text-white/45">
-                {hasAudio ? `voiced · ${chapter.minutes}` : "script ready · voicing soon"}
+                {hasAudio ? `voiced · ${length}` : "script ready · voicing soon"}
               </p>
             </div>
             <img
@@ -336,7 +340,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
                 </span>
               </span>
               <span className="pb-0.5 text-[9.5px] uppercase tracking-[0.18em] text-white/45">
-                {chapter.minutes}
+                {length}
               </span>
             </figcaption>
           </figure>

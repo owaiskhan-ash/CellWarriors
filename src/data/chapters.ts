@@ -10,6 +10,11 @@ export interface Chapter {
   slug: string;
   number: number;
   title: string;
+  /**
+   * Fallback label for a chapter with no audio yet. Once a track exists the
+   * player asks the timings for the real running time (spokenLength), so this
+   * never needs to guess at a length that has been recorded.
+   */
   minutes: string;
   cues: Cue[];
 }
