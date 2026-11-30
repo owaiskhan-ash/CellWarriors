@@ -9,6 +9,7 @@ import { VENUS_CHAPTERS } from "@/data/venus";
 import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { MARS_CHAPTERS } from "@/data/mars";
 import { JUPITER_CHAPTERS } from "@/data/jupiter";
+import { SATURN_CHAPTERS } from "@/data/saturn";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
@@ -178,6 +179,27 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `jupiter-${n}`,
     track: (n: number) => `/space/chapters/jupiter-${n}.mp3`,
     still: (n: number) => `/space/jupiter-ch${n}.jpg`,
+  },
+  {
+    id: "saturn",
+    ordinal: "Seven",
+    title: "Saturn",
+    subtitle: "The world with a halo",
+    blurb:
+      "Ten chapters on the ringed planet: a world light enough to float, a ring system thinner than paper and younger than the dinosaurs, a storm that wraps the whole planet once a generation, and the two moons that matter most, one with rivers and lakes, the other with an ocean it throws into space. Read by the same deep voice as the three before it.",
+    cover: "/space/saturn.jpg",
+    backdrop: "/space/saturn-sky.jpg",
+    backdropMobile: "/space/saturn-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 0,
+    locked: true,
+    coming: "Coming soon",
+    accent: "#e3c98f",
+    chapterList: SATURN_CHAPTERS,
+    audio: {},
+    audioId: (n: number) => `saturn-${n}`,
+    track: (n: number) => `/space/chapters/saturn-${n}.mp3`,
+    still: (n: number) => `/space/saturn-ch${n}.jpg`,
   },
 ];
 
