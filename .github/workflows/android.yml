@@ -137,20 +137,21 @@ jobs:
           # Play matches the package name exactly. A mismatch is rejected with a
           # bare line, so read it out of the bundle rather than trusting source.
           AAB="out/the-pause-${{ steps.v.outputs.name }}.aab"
-          # The bundle manifest is protobuf. The package name is a length
-          # prefixed string in the string pool, so find the one occurrence of
-          # the expected shape rather than parsing protobuf without tooling.
-          # Collect first and take the first line in the shell. Piping this
-          # into head closes the pipe under pipefail and fails the step with
-          # 141 instead of reporting a package name.
-          FOUND="$(unzip -p "$AAB" base/manifest/AndroidManifest.xml \
-                   | tr -c '[:print:]' '\n' \
-                   | grep -oE '^com(\.[a-z0-9_]+){2,}$' \
-                   | grep -v '^android\.' || true)"
-          PKG="${FOUND%%$'\n'*}"
-          echo "package in the bundle: $PKG"
+          # Read it with a tool that parses the format rather than by scraping
+          # bytes. A regex over the bundle's protobuf manifest found nothing on
+          # a real bundle, after finding the name in every synthetic one built
+          # to test it, so byte scraping is a dead end here. aapt2 ships with
+          # the Android SDK and reads the APK correctly.
+          #
+          # The APK is checked rather than the AAB because both are produced by
+          # the same build from the same applicationId, and aapt2 does not read
+          # AABs. If the two could differ, this check would be worthless, and
+          # they cannot.
+          AAPT2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -print -quit)"
+          PKG="$("$AAPT2" dump packagename "$APK" 2>/dev/null || true)"
+          echo "package in the build: $PKG"
           if [ "$PKG" != "com.thepauseplay.app" ]; then
-            echo "::error::Bundle package is '$PKG', Play expects 'com.thepauseplay.app'."
+            echo "::error::Build package is '$PKG', Play expects 'com.thepauseplay.app'."
             exit 1
           fi
 
