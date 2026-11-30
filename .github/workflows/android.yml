@@ -76,7 +76,7 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             NAME="${GITHUB_REF#refs/tags/v}"
           else
-            NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)"
+            NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)"
           fi
           CODE="$(echo "$NAME" | awk -F. '{printf "%d", ($1*10000)+($2*100)+$3}')"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
@@ -113,11 +113,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          APK="$(find app/build/outputs/apk -name '*.apk' | head -n1)"
-          AAB="$(find app/build/outputs/bundle -name '*.aab' | head -n1)"
+          # -quit ends the search, so there is no pipe for head to close. The
+          # old form survived on luck: pipefail turns that closed pipe into 141
+          # and kills the step, and which one it happens to be depends on the
+          # size of the output.
+          APK="$(find app/build/outputs/apk -name '*.apk' -print -quit)"
+          AAB="$(find app/build/outputs/bundle -name '*.aab' -print -quit)"
           cp "$APK" "out/the-pause-${{ steps.v.outputs.name }}.apk"
           cp "$AAB" "out/the-pause-${{ steps.v.outputs.name }}.aab"
-          APKSIGNER="$(find "$ANDROID_HOME" -name apksigner | head -n1)"
+          APKSIGNER="$(find "$ANDROID_HOME" -name apksigner -print -quit)"
           APK="out/the-pause-${{ steps.v.outputs.name }}.apk"
 
           # Play rejects a debug-signed bundle with a bare error line. Fail here
@@ -136,10 +140,14 @@ jobs:
           # The bundle manifest is protobuf. The package name is a length
           # prefixed string in the string pool, so find the one occurrence of
           # the expected shape rather than parsing protobuf without tooling.
-          PKG="$(unzip -p "$AAB" base/manifest/AndroidManifest.xml \
-                 | tr -c '[:print:]' '\n' \
-                 | grep -oE '^com(\.[a-z0-9_]+){2,}$' \
-                 | grep -v '^android\.' | head -n1)"
+          # Collect first and take the first line in the shell. Piping this
+          # into head closes the pipe under pipefail and fails the step with
+          # 141 instead of reporting a package name.
+          FOUND="$(unzip -p "$AAB" base/manifest/AndroidManifest.xml \
+                   | tr -c '[:print:]' '\n' \
+                   | grep -oE '^com(\.[a-z0-9_]+){2,}$' \
+                   | grep -v '^android\.' || true)"
+          PKG="${FOUND%%$'\n'*}"
           echo "package in the bundle: $PKG"
           if [ "$PKG" != "com.thepauseplay.app" ]; then
             echo "::error::Bundle package is '$PKG', Play expects 'com.thepauseplay.app'."
