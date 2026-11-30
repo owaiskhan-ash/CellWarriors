@@ -10,6 +10,7 @@ import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { MARS_CHAPTERS } from "@/data/mars";
 import { JUPITER_CHAPTERS } from "@/data/jupiter";
 import { SATURN_CHAPTERS } from "@/data/saturn";
+import { SATURN_AUDIO } from "@/lib/space/saturn-timings";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
@@ -191,12 +192,12 @@ export const SERIES_LIST: SeriesMeta[] = [
     backdrop: "/space/saturn-sky.jpg",
     backdropMobile: "/space/saturn-sky-mobile.jpg",
     chapters: 10,
-    voiced: 0,
-    locked: true,
-    coming: "Coming soon",
+    voiced: 10,
+    locked: false,
     accent: "#e3c98f",
     chapterList: SATURN_CHAPTERS,
-    audio: {},
+    audio: SATURN_AUDIO,
+    coming: "",
     audioId: (n: number) => `saturn-${n}`,
     track: (n: number) => `/space/chapters/saturn-${n}.mp3`,
     still: (n: number) => `/space/saturn-ch${n}.jpg`,
