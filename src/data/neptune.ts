@@ -35,7 +35,7 @@ const n2: Chapter = {
     { text: "It is the smaller of the two ice giants, about three and a half times the width of the Earth, and it is slightly smaller in diameter than Uranus, though slightly more massive." },
     { text: "The year is a hundred and sixty four and a half Earth years. The day is sixteen hours and six minutes, measured from the wobble of the magnetic field in the radio emission, which is one of the things Voyager did best." },
     { text: "Its orbit is nearly circular, compared with the orbits of the smaller icy worlds beyond it, which are stretched and tilted. Neptune is the last of the eight planets to follow the same flat track as the rest." },
-    { text: "Its discovery closed the solar system. Before nineteen forty six there was a gap between Saturn and the edge of everything, and after it there was none." },
+    { text: "Its discovery closed the solar system. Before eighteen forty six there was a gap between Saturn and the edge of everything, and after it there was none." },
     { text: "But there is a small anomaly in how it got there. Neptune did not form in the place it now occupies. The solar system was too thinly spread at that distance to make a planet that big, quickly enough." },
     { text: "The accepted idea is that the giants migrated, moving through the disc of material after they formed, and that Neptune travelled outward. The evidence is in the small icy bodies beyond it, which were scattered as it moved." },
     { text: "The region beyond Neptune is called the Kuiper belt, and it is where comets come from, and where the dwarf planets are, and where a small probe went in twenty fifteen and sent back the most surprising pictures of the century." },
