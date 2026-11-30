@@ -278,7 +278,7 @@ export function Home({
         {nothingHeard && (
           <section className="animate-rise-late rounded-[22px] border border-white/[0.08] bg-white/[0.03] px-5 py-5 text-center">
             <p className="text-[13px] leading-relaxed text-white/55">
-              Ten minutes a chapter, written to be listened to in the dark.
+              A few minutes a chapter, written to be listened to in the dark.
             </p>
             <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-white/30">
               Start anywhere

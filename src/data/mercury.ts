@@ -8,7 +8,7 @@ const m1: Chapter = {
   slug: "the-nearest-world",
   number: 1,
   title: "The Nearest World",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury is the closest planet to the Sun, and the smallest of the eight. It is barely larger than the Moon, and if it circled any other star at any other distance we would probably call it a moon and move on." },
     { text: "It is also the hardest of the planets to see. It never leaves the Sun's neighbourhood in our sky, so it only appears for a little while after sunset or before dawn, low and close to the horizon, in the glow. Most people have never knowingly looked at it." },
@@ -27,7 +27,7 @@ const m2: Chapter = {
   slug: "the-fastest-planet",
   number: 2,
   title: "The Fastest Planet",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury orbits the Sun once every eighty eight Earth days. That is the fastest of any planet, and it is the reason for its name. The Romans named it for the messenger god, the one with wings on his feet, because it moves across the sky more quickly than anything else." },
     { text: "Speed at that distance is not a coincidence. A planet close to its star has to move faster to stay in orbit, in the same way that a stone on a shorter string has to be swung harder. Mercury is moving at about forty seven kilometres every second." },
@@ -46,7 +46,7 @@ const m3: Chapter = {
   slug: "a-day-longer-than-a-year",
   number: 3,
   title: "A Day Longer Than a Year",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury turns on its axis once every fifty eight and a half Earth days. That sounds slow already, but the orbit makes it stranger, because the planet takes eighty eight days to go around the Sun. It turns three times in every two orbits." },
     { text: "The result is that a solar day, the time from one sunrise to the next, is one hundred and seventy six Earth days. That is exactly two Mercurian years. A day on Mercury is twice as long as its own year." },
@@ -65,7 +65,7 @@ const m4: Chapter = {
   slug: "fire-and-ice",
   number: 4,
   title: "Fire and Ice",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "The surface of Mercury reaches about four hundred and thirty degrees Celsius in the day. That is hot enough to melt lead, and it is hotter than the surface of Venus, even though Mercury is further from the Sun's heat than you would expect, because Venus has an atmosphere to keep its heat in and Mercury has none." },
     { text: "At night, the same ground drops to minus one hundred and eighty. That is one of the largest day to night swings of any planet, and it happens twice in every Mercurian day, taking months to complete in each direction." },
@@ -84,7 +84,7 @@ const m5: Chapter = {
   slug: "a-surface-without-weather",
   number: 5,
   title: "A Surface Without Weather",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "There is no wind on Mercury. There is no rain, no snow, no river, and no sea. The planet has what is called an exosphere, a very thin scattering of atoms that are technically there but do not behave like a gas, and do not push on anything." },
     { text: "Atoms in the exosphere come from the surface, knocked loose by the solar wind or by sunlight, and they do not last long. Gravity on Mercury is weak, and the Sun is close, so the particles are either blown away or fall back down." },
@@ -103,7 +103,7 @@ const m6: Chapter = {
   slug: "the-scarred-world",
   number: 6,
   title: "The Scarred World",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury looks like the Moon, and at first glance it is hard to tell them apart. Grey ground, craters everywhere, a horizon that curves away too quickly for a planet. But the closer you look, the more the differences show." },
     { text: "The craters are the most obvious feature, and they are everywhere, at every scale. Small ones sit inside the rims of large ones, and the largest are hundreds of kilometres across, with rings of mountains around their edges." },
@@ -122,7 +122,7 @@ const m7: Chapter = {
   slug: "the-missions",
   number: 7,
   title: "The Missions",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Getting to Mercury is difficult, and the history of the attempts shows it. The first mission to try was Mariner ten, in the nineteen seventies, and it could only fly past. It took years of careful work to arrange three passes at the right angles." },
     { text: "Those three passes gave us our first close look at the planet. They mapped about half the surface, at a resolution you could charitably call rough, and discovered the magnetic field, which nobody had expected on a world that small." },
@@ -141,7 +141,7 @@ const m8: Chapter = {
   slug: "the-iron-heart",
   number: 8,
   title: "The Iron Heart",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury is small, but it is heavy. Its density is almost as high as the Earth's, and the Earth is the densest planet in the solar system. For a world that formed so close to the Sun, and lost so much material to heat and impacts, that is a puzzle." },
     { text: "The explanation is that Mercury is mostly core. If you could cut it open, you would find a huge sphere of iron and nickel, taking up most of the planet's radius, with only a thin layer of rock wrapped around it." },
@@ -160,7 +160,7 @@ const m9: Chapter = {
   slug: "the-record-keeper",
   number: 9,
   title: "The Record Keeper",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "There is a way of thinking about Mercury that is not about what it is, but about what it has kept. The Earth's surface is young, because the planet is active and its rocks are recycled. The Moon keeps a record, but it is a small sample of one place." },
     { text: "Mercury has been sitting in the same place, mostly unchanged, for four billion years. Its surface is a record of the impacts that happened in the early solar system, and of the particles that have arrived since, and of the slow shrinking of the planet itself." },
@@ -179,7 +179,7 @@ const m10: Chapter = {
   slug: "the-next-mercury",
   number: 10,
   title: "The Next Mercury",
-  minutes: "4 min",
+  minutes: "3 min",
   cues: [
     { text: "Mercury is a boundary case, and boundary cases are useful. It sits at the innermost edge of the region where rocky planets can form and survive, and everything about it is shaped by that position." },
     { text: "That makes it a test of our models. When we find a small planet close to another star, which we now do regularly, the question is what it looks like. Mercury says that such a planet may be mostly iron, stripped of its outer layers, and airless." },

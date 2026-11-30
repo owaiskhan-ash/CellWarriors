@@ -10,7 +10,7 @@ import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
-import type { ChapterAudio } from "@/lib/space/timings";
+import { MERCURY_AUDIO } from "@/lib/space/mercury-timings";
 
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
@@ -120,15 +120,15 @@ export const SERIES_LIST: SeriesMeta[] = [
     blurb:
       "Ten chapters on the nearest world to the Sun: how it was found, a day twice as long as its year, ice hiding in craters that never see light, and what a planet stripped to its iron core can tell us about all the others. Read slowly, by a deep voice.",
     cover: "/space/mercury.jpg",
-    backdrop: "/space/sky.jpg",
-    backdropMobile: "/space/sky-mobile.jpg",
+    backdrop: "/space/mercury-sky.jpg",
+    backdropMobile: "/space/mercury-sky-mobile.jpg",
     chapters: 10,
-    voiced: 0,
-    locked: true,
-    coming: "Coming soon",
+    voiced: 10,
+    locked: false,
+    coming: "",
     accent: "#c9cdd6",
     chapterList: MERCURY_CHAPTERS,
-    audio: {} as Record<string, ChapterAudio>,
+    audio: MERCURY_AUDIO,
     audioId: (n: number) => `mercury-${n}`,
     track: (n: number) => `/space/chapters/mercury-${n}.mp3`,
     still: (n: number) => `/space/mercury-ch${n}.jpg`,
