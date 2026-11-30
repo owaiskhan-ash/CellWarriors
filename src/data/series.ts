@@ -7,10 +7,12 @@ import { CHAPTERS } from "@/data/chapters";
 import { EARTH_CHAPTERS } from "@/data/earth";
 import { VENUS_CHAPTERS } from "@/data/venus";
 import { MERCURY_CHAPTERS } from "@/data/mercury";
+import { MARS_CHAPTERS } from "@/data/mars";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
 import { MERCURY_AUDIO } from "@/lib/space/mercury-timings";
+import { MARS_AUDIO } from "@/lib/space/mars-timings";
 
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
@@ -132,6 +134,27 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `mercury-${n}`,
     track: (n: number) => `/space/chapters/mercury-${n}.mp3`,
     still: (n: number) => `/space/mercury-ch${n}.jpg`,
+  },
+  {
+    id: "mars",
+    ordinal: "Five",
+    title: "Mars",
+    subtitle: "The world that almost worked",
+    blurb:
+      "Ten chapters on the red planet: the canals that never existed, the air that was taken away, the water that may once have run across the surface, the largest volcano in the solar system, and the machines we sent to read it. Read by the same deep voice as Mercury.",
+    cover: "/space/mars.jpg",
+    backdrop: "/space/mars-sky.jpg",
+    backdropMobile: "/space/mars-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#e08a63",
+    chapterList: MARS_CHAPTERS,
+    audio: MARS_AUDIO,
+    audioId: (n: number) => `mars-${n}`,
+    track: (n: number) => `/space/chapters/mars-${n}.mp3`,
+    still: (n: number) => `/space/mars-ch${n}.jpg`,
   },
 ];
 
