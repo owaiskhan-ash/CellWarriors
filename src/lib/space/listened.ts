@@ -65,6 +65,18 @@ export function markListened(seriesId: string, chapterNumber: number): void {
   publish([...cache, key].sort());
 }
 
+/**
+ * Forget every heard mark.
+ *
+ * This must go through publish rather than deleting the localStorage key
+ * directly: the in-memory list is the source every mounted view reads, so a
+ * raw delete would leave the ticks on screen until a reload.
+ */
+export function clearListened(): void {
+  if (cache.length === 0) return;
+  publish([]);
+}
+
 /** How many chapters of a series are marked heard, without a subscription. */
 export function heardCount(seriesId: string): number {
   return cache.filter((k) => k.startsWith(`${seriesId}:`)).length;

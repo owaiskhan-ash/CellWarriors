@@ -34,12 +34,22 @@ bundler together, so a type error fails the build rather than slipping through.
 
 ### Features
 
-- A hundred voiced chapters across ten series, each with its own artwork and narrator
+- A hundred voiced chapters across ten series, each with its own artwork, read by five narrators
 - Self-scrolling script that follows the narration
 - Floating mini player that keeps playing while you browse
 - Resume where you stopped, across refreshes
 - Listened tracking per chapter, kept separately for every series
-- Liquid-glass UI with real SVG refraction
+- Translucent glass surfaces: one backdrop blur and one lit edge, drawn in CSS so nothing runs per frame
+- Offline downloads for the web build; the APK carries every chapter, so it needs no network at all
+- A sleep timer that fades out, so the voice stops without a click
+
+### Deploying
+
+`dist/` is a plain static site. `vercel.json` carries what a static host needs:
+every unknown path is handed to `index.html` so a stray link opens the app
+rather than a bare 404, sorted assets are cached for a year because Vite
+fingerprints them, and `sw.js` is always revalidated so an updated service
+worker is picked up. `public/404.html` covers hosts that ignore rewrites.
 
 ### Stack
 

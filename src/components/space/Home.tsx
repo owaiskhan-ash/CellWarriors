@@ -32,12 +32,6 @@ function SeriesCard({
     <LiquidGlass
       asChild
       material="clear"
-      appearance="dark"
-      refraction={22}
-      bezel={26}
-      blur={1}
-      saturation={0.85}
-      brightness={1.02}
       interactive={open}
       className={[
         "lg-rim group relative w-full overflow-hidden rounded-[26px] p-0 text-left",
@@ -106,7 +100,7 @@ function SeriesCard({
             <span className="text-[11px] leading-snug text-white/55">
               {series.subtitle}
             </span>
-            <span className="mt-1.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/40">
+            <span className="mt-1.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/55">
               {open ? (
                 <>
                   <Play className="h-2.5 w-2.5 fill-current" strokeWidth={0} />
@@ -127,7 +121,6 @@ function SeriesCard({
     </LiquidGlass>
   );
 }
-
 
 // --------------------------------------------------------------------------
 // continue listening, the one card that knows where you were
@@ -153,7 +146,7 @@ function ContinueCard({
         <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
           Continue
         </h2>
-        <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/30">
+        <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/50">
           {heardSoFar(point)} in
         </span>
       </div>
@@ -179,7 +172,7 @@ function ContinueCard({
           <span className="truncate text-[16px] font-light leading-tight tracking-tight text-white sm:text-[18px]">
             {chapter.title}
           </span>
-          <span className="text-[11px] text-white/45">{timeLeft(point)}</span>
+          <span className="text-[11px] text-white/55">{timeLeft(point)}</span>
         </span>
 
         <span className="flex shrink-0 items-center pr-4">
@@ -230,7 +223,7 @@ export function Home({
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image="/space/sky.jpg" mobile="/space/sky-mobile.jpg" />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-7 px-4 py-7 pb-28 sm:px-8 sm:py-10 sm:pb-32">
+      <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col gap-7 px-4 pt-[max(1.75rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-10 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <span className="inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.26em] text-white drop-shadow-[0_1px_14px_rgba(0,0,0,0.5)]">
             <span className="animate-pulse-dot h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#ffd9a8)] shadow-[0_0_16px_rgba(255,214,150,0.9)]" />
@@ -258,7 +251,7 @@ export function Home({
             <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
               Series
             </h2>
-            <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/30">
+            <span className="text-[10.5px] uppercase tracking-[0.18em] text-white/50">
               Choose what to listen to
             </span>
           </div>
@@ -280,13 +273,13 @@ export function Home({
             <p className="text-[13px] leading-relaxed text-white/55">
               A few minutes a chapter, written to be listened to in the dark.
             </p>
-            <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-white/30">
+            <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-white/45">
               Start anywhere
             </p>
           </section>
         )}
 
-        <p className="mt-auto text-center text-[11px] uppercase tracking-[0.2em] text-white/30">
+        <p className="mt-auto text-center text-[11px] uppercase tracking-[0.2em] text-white/45">
           {TAGLINE}
         </p>
       </main>

@@ -61,6 +61,8 @@ interface PlayerState {
   /** the duration that was chosen, so the right chip can show as picked */
   sleepMinutes: number | null;
   setSleepMinutes: (m: number | null) => void;
+  /** the loaded chapter's audio failed to arrive or could not be decoded */
+  failed: boolean;
 }
 
 /**
@@ -132,6 +134,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
   const [activeCue, setActiveCue] = useState(-1);
+  // true when this chapter's audio could not be fetched or decoded, so the
+  // player can say so instead of leaving a play button that does nothing
+  const [failed, setFailed] = useState(false);
   const [muted, setMuted] = useState(false);
   const [bedOn, setBedOn] = useState(true);
   // the sleep timer needs to call pause from inside an effect that must not
@@ -222,7 +227,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     // a chapter kept on the device plays from that copy, never the network
     let objectUrl: string | null = null;
     let disposed = false;
-    void cachedAudioUrl(src).then((blobUrl) => {
+    void cachedAudioUrl(src, () => disposed).then((blobUrl) => {
       if (!blobUrl || disposed) return;
       objectUrl = blobUrl;
       a.src = blobUrl;
@@ -240,6 +245,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setElapsed(a.currentTime || 0);
     };
     const onMeta = () => {
+      setFailed(false);
       setDuration(a.duration || series.audio[audioId]?.duration || 0);
       // resume where the listener left off, exactly once, then forget it
       const resume = resumeRef.current;
@@ -253,6 +259,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setElapsed(a.currentTime);
       }
     };
+    // A missing file, a dropped connection or a format the browser cannot
+    // decode all land here. Without this listener the play button simply did
+    // nothing and said nothing.
+    const onError = () => {
+      if (disposed) return;
+      setFailed(true);
+      setPlaying(false);
+    };
+    setFailed(false);
+    a.addEventListener("error", onError);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("loadedmetadata", onMeta);
 
@@ -265,6 +281,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const stillOurs = !current || current.__owner === own;
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("loadedmetadata", onMeta);
+      a.removeEventListener("error", onError);
       if (stillOurs) {
         a.pause();
         if (audioRef.current === a) audioRef.current = null;
@@ -426,11 +443,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setElapsed(0);
         setActiveCue(-1);
         setPlaying(true);
-        setTimeout(() => {
-          audioRef.current?.play().catch(() => {});
+        // Only start the chapter that is loaded when this fires: a second tap
+        // inside the delay replaces the element, and the first timer must not
+        // start playback for the chapter the listener already left.
+        const id = window.setTimeout(() => {
+          const loaded = audioRef.current;
+          if (!loaded || loaded.dataset.series !== series.id) return;
+          if (loaded.dataset.chapter !== String(n)) return;
+          loaded.play().catch(() => {});
           if (bedOn) bedRef.current?.play().catch(() => {});
         }, 60);
-        return;
+        return () => window.clearTimeout(id);
       }
       audioRef.current?.play().catch(() => {});
       if (bedOn) bedRef.current?.play().catch(() => {});
@@ -491,8 +514,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setActiveCue(-1);
     if (autoplay) {
       setPlaying(true);
-      // the element for the new chapter mounts on the next commit
-      setTimeout(() => audioRef.current?.play().catch(() => {}), 60);
+      // the element for the new chapter mounts on the next commit; only start
+      // it if this chapter is still the one loaded when the delay ends, so a
+      // second tap or a pause cannot leave audio running behind the UI
+      window.setTimeout(() => {
+        const loaded = audioRef.current;
+        if (!loaded || loaded.dataset.chapter !== String(n)) return;
+        loaded.play().catch(() => {});
+      }, 60);
     }
   }, []);
 
@@ -642,6 +671,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       sleepLeft,
       sleepMinutes,
       setSleepMinutes,
+      failed,
       play,
       pause,
       toggle,
@@ -653,8 +683,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setBedOn,
       setEndAction,
     }),
-    [seriesId, chapterNumber, playing, muted, bedOn, endAction, play, pause, toggle,
-     seek, skip, selectChapter, selectSeriesChapter, setMuted, setBedOn, setEndAction]
+    [seriesId, chapterNumber, playing, muted, bedOn, endAction, failed, play, pause,
+     toggle, seek, skip, selectChapter, selectSeriesChapter, setMuted, setBedOn,
+     setEndAction]
   );
 
   return (

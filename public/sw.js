@@ -9,6 +9,17 @@ const CACHE = "pause-audio-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
 
+/* The page and this worker must agree on one cache name: activate deletes
+ * every cache that is not CACHE, so if the two ever drift apart a new worker
+ * would wipe the chapters someone already downloaded. The page learns the name
+ * from the worker itself (see offline.ts), so this message is the only place
+ * it is written down. */
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "pause:cache-name" && event.source) {
+    event.source.postMessage({ type: "pause:cache-name", name: CACHE });
+  }
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches

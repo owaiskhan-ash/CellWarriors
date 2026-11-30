@@ -13,8 +13,8 @@ type View =
 
 export default function App() {
   // Playback lives in the provider, so leaving a chapter screen never stops
-  // the audio. Only The Sun is written, so the chapter list is still the one
-  // shared set; the series id is carried so more series can slot in later.
+  // the audio. The view is held in memory rather than in the URL: this app has
+  // no deep links by design, and a reload opens Home with the player ready.
   const [view, setView] = useState<View>({ screen: "home" });
 
   const openSeries = (seriesId: string) => setView({ screen: "series", seriesId });
