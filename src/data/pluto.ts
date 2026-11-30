@@ -109,7 +109,7 @@ const p6: Chapter = {
     { text: "Pluto's orbit is nothing like the orbits of the eight planets. It is a long ellipse, and it is tilted about seventeen degrees out of the plane the planets follow." },
     { text: "That is the Kuiper belt signature. The small icy bodies out there travel on orbits that are stretched and inclined, and Pluto is one of them rather than an exception among the planets." },
     { text: "The orbit also takes it inside the orbit of Neptune. For about twenty years of each cycle, Pluto is closer to the Sun than Neptune is, which is the sort of sentence that sounds wrong and is not." },
-    { text: "That happened most recently between nineteen seventy nine and nineteen ninety nine. Pluto was nearer the Sun than Neptune, and the two worlds came no closer than about seventeen times the distance to our Moon." },
+    { text: "That happened most recently between nineteen seventy nine and nineteen ninety nine. Pluto was nearer the Sun than Neptune, and even then the two worlds stayed about two and a half billion kilometres apart." },
     { text: "A collision is impossible. The orbits do not actually intersect, because Pluto's tilt carries it well above the plane of Neptune's path when it crosses, and the two are locked in a small gravitational dance." },
     { text: "The dance is a resonance. Pluto goes round the Sun twice in the same time that Neptune goes round three times, and that relationship keeps them apart." },
     { text: "The period is about two hundred and forty eight years. Pluto was discovered in nineteen thirty, and it has not yet completed a single circuit since." },
@@ -152,7 +152,7 @@ const p8: Chapter = {
     { text: "That speed meant the entire close encounter lasted about a day, and the spacecraft could not slow down, circle, or come back. It was a single pass, forever." },
     { text: "The data could not be sent at once. The transmission took sixteen months, so the best images of Pluto were released slowly, week by week, long after the spacecraft had gone." },
     { text: "The mission also carried a small amount of Clyde Tombaugh's ashes, and one of the instruments contained a plate with some of the people who had worked on the project." },
-    { text: "And it kept going. In twenty nineteen New Horizons flew past Arrokoth, a small object in the Kuiper belt shaped like a snowman, the most distant world ever visited." },
+    { text: "And it kept going. In twenty nineteen New Horizons flew past Arrokoth, a small object in the Kuiper belt shaped like a snowman, then the most distant world ever visited." },
     { text: "It is still going. It will reach a distance of about fifty times the Earth's orbit from the Sun, and then continue out, with the transmitter falling silent some time in the twenty thirties." },
   ],
 };
