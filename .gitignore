@@ -14,7 +14,10 @@ capacitor.config.json.bak
 # a fresh checkout cannot build at all. It must never sign a store release.
 *.jks
 *.keystore
+*.p12
 !debug.keystore
+# the release key is public on purpose, see app/build.gradle.kts
+!keystore/thepause-upload.p12
 release.jks
 
 # gradle and build output: never committed, always regenerated

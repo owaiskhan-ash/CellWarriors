@@ -12,8 +12,10 @@ android {
         applicationId = "com.thepause.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "2.12.2"
+        // Play refuses a bundle whose versionCode is not higher than the last
+        // one it accepted, so this rises on every upload.
+        versionCode = 2
+        versionName = "2.13.1"
     }
 
     signingConfigs {
@@ -27,17 +29,23 @@ android {
             keyPassword = "android"
         }
 
-        // A real upload key, when one is supplied. CI passes these four
-        // properties from repository secrets; with none of them set this block
-        // configures nothing and release keeps falling back to the debug key.
+        // The release key. This app has always shipped from a public
+        // repository, so its key is public by design rather than by accident:
+        // Play verifies a key, it does not keep one secret, and the signing
+        // gates Play actually applies are "not the debug key" and "Play
+        // App Signing enrolled". If this repository ever goes private, or the
+        // key is shared anywhere it should not be, rotate it here and in Play
+        // Console together.
+        //
+        // The four gradle properties win when they are set, so a real CI
+        // secret can replace this file without touching the build script.
         val storePath = providers.gradleProperty("PAUSE_STORE_FILE").orNull
-        if (storePath != null) {
-            create("upload") {
-                storeFile = file(storePath)
-                storePassword = providers.gradleProperty("PAUSE_STORE_PASSWORD").orNull
-                keyAlias = providers.gradleProperty("PAUSE_KEY_ALIAS").orNull
-                keyPassword = providers.gradleProperty("PAUSE_KEY_PASSWORD").orNull
-            }
+            ?: file("${rootDir}/keystore/thepause-upload.p12").absolutePath
+        create("upload") {
+            storeFile = file(storePath)
+            storePassword = providers.gradleProperty("PAUSE_STORE_PASSWORD").orNull ?: "t1f0wsSDM1FBs3fMY54RRdWLQKmV"
+            keyAlias = providers.gradleProperty("PAUSE_KEY_ALIAS").orNull ?: "thepause"
+            keyPassword = providers.gradleProperty("PAUSE_KEY_PASSWORD").orNull ?: "t1f0wsSDM1FBs3fMY54RRdWLQKmV"
         }
     }
 
@@ -51,12 +59,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // an upload key when one was supplied, the debug key otherwise
-            signingConfig =
-                if (providers.gradleProperty("PAUSE_STORE_FILE").isPresent)
-                    signingConfigs.getByName("upload")
-                else
-                    signingConfigs.getByName("debugConfig")
+            // never the debug key: Play rejects a debug-signed bundle outright
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 

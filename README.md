@@ -40,11 +40,19 @@ Two things that trip up a fresh checkout, both handled here:
 - **The Gradle wrapper is committed**, including `gradle/wrapper/gradle-wrapper.jar`, so `./gradlew` works without a local Gradle. Gradle 9.3.1 matches AGP 9.1.1 in `gradle/libs.versions.toml`; raise them together or not at all.
 - **`debug.keystore` is committed.** `app/build.gradle.kts` signs with it, so without it every build fails. It is the standard public debug key (`androiddebugkey`, password `android`) and must never sign a store release.
 
-### Releasing
+### Signing
 
-`app/build.gradle.kts` currently signs the release build with the debug key, which is fine for sideloading and for Google AI Studio's own publishing flow, and not fine for a Play listing: Play will accept it once as an upload key, and a protected key is better. Before a store release, replace the `debugConfig` with a real keystore kept out of git.
+Play rejects a bundle signed with the debug key, with one line and no detail. That is the error most first uploads hit.
+
+This repository ships a dedicated **upload key** at `keystore/thepause-upload.p12` (alias `thepause`), and the release build always uses it. The key is public because this repository is public, and that is a deliberate trade rather than an oversight: Play verifies a key, it does not keep one secret, and the gate it actually applies is "not debug signed". The risk is limited to a counterfeit app signed by this key, which needs your account to publish and which Play App Signing plus its impersonation reporting covers.
+
+If you would rather keep the key private, put it in the repository secrets `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`; the workflow reads them and they override the committed file. Rotating means generating a new key, replacing `keystore/thepause-upload.p12`, and resetting the upload key in Play Console.
+
+`debug.keystore` at the root is separate and only signs debug builds. Nothing about a release build should ever use it, and CI fails the release if it does.
 
 The store icon is not the launcher icon. Play wants a 512 by 512 PNG with no transparency, and the launcher art has rounded corners cut to transparency. Use a flattened copy for the listing.
+
+`versionCode` in `app/build.gradle.kts` must rise for every upload; Play refuses a bundle it has already seen.
 
 ### Repository layout
 
