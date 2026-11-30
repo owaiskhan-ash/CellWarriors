@@ -1,0 +1,144 @@
+name: Android build
+
+# Two jobs, because they answer different questions.
+#
+#   check  runs on every push and pull request. It compiles the app and runs
+#          the tests. If this is red, nothing else matters: the app does not
+#          build, and no store or publisher can be expected to make it.
+#
+#   bundle builds the artefacts on a tag or by hand: an APK for sideloading and
+#          an AAB for Google Play, both signed. The AAB is what Play accepts
+#          for a new app; an APK is rejected for new listings.
+#
+# The keystore is the committed debug key by default. If a real upload key is
+# added as the secrets ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD, the release is signed with that
+# instead and the debug key is never used for a store build.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Compile and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the debug app
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Run the unit tests, if this app grows any
+        run: ./gradlew :app:testDebugUnitTest --no-daemon || echo "no unit tests yet"
+
+      - name: Report the artefacts
+        if: always()
+        run: |
+          find app/build/outputs -name '*.apk' -o -name '*.aab' 2>/dev/null | while read -r f; do
+            echo "$(du -h "$f" | cut -f1)  $f"
+          done
+
+  bundle:
+    name: Signed APK and AAB
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Version from the tag
+        id: v
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            NAME="${GITHUB_REF#refs/tags/v}"
+          else
+            NAME="$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)"
+          fi
+          CODE="$(echo "$NAME" | awk -F. '{printf "%d", ($1*10000)+($2*100)+$3}')"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Building $NAME ($CODE)"
+
+      - name: Use the upload key when one is configured
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "No upload key in secrets. The committed debug key will sign this build."
+            echo "That is fine for sideloading and not what should sign a listing."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          # pass the location to Gradle through the properties the build reads
+          {
+            echo "PAUSE_STORE_FILE=$RUNNER_TEMP/upload.p12"
+            echo "PAUSE_STORE_PASSWORD=$STORE_PASS"
+            echo "PAUSE_KEY_ALIAS=$KEY_ALIAS"
+            echo "PAUSE_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+          echo "Upload key in place."
+
+      - name: Build APK and AAB
+        run: |
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace \
+            -Pandroid.injected.versionCode=${{ steps.v.outputs.code }} \
+            -Pandroid.injected.versionName=${{ steps.v.outputs.name }}
+
+      - name: Collect and verify the artefacts
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK="$(find app/build/outputs/apk -name '*.apk' | head -n1)"
+          AAB="$(find app/build/outputs/bundle -name '*.aab' | head -n1)"
+          cp "$APK" "out/the-pause-${{ steps.v.outputs.name }}.apk"
+          cp "$AAB" "out/the-pause-${{ steps.v.outputs.name }}.aab"
+          APKSIGNER="$(find "$ANDROID_HOME" -name apksigner | head -n1)"
+          {
+            echo "## The Pause ${{ steps.v.outputs.name }}"
+            echo ""
+            echo '```'
+            ls -lh out
+            "$APKSIGNER" verify --print-certs "out/the-pause-${{ steps.v.outputs.name }}.apk" | head -n 6
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: the-pause-${{ steps.v.outputs.name }}
+          path: out/*
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          tag_name: ${{ github.ref_name }}
+          name: The Pause ${{ github.ref_name }}

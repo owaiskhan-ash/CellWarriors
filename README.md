@@ -1,20 +1,62 @@
+<div align="center">
+
 # The Pause
 
-A calm space documentary audio player built natively for Android with Kotlin and Jetpack Compose.
+**Press play. The world can wait.**
 
-*Press play. The world can wait.*
+A calm audio player, written natively for Android with Kotlin and Jetpack Compose.
 
-## Overview
+</div>
 
-- **10 Complete Series, 100 Voiced Chapters**: The Sun, The Earth, Venus, Mercury, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto — bundled locally with all artwork, narration tracks, and ambient space bed audio for immediate offline listening.
-- **Synchronized Script Reader**: Real-time cue highlighting and smooth auto-scrolling matched to measured chapter timings, with tap-to-seek on any paragraph.
-- **Ambient Space Bed & Smooth Audio**: Optional looping ambient drone under narration with eased volume fades, mute ramping, playback speed control (`0.85x`, `1x`, `1.15x`), sleep timer with 30-second fade-out, and Android `MediaSession` controls.
-- **On-Device Persistence**: Listening progress, resume position, and preferences are stored locally via Jetpack DataStore.
+---
 
-## Build
+### What it is
 
-Standard Android Gradle project (`Kotlin + Jetpack Compose`, Gradle Kotlin DSL, `compileSdk 36`, `minSdk 24`):
+Ten voiced series about space, a hundred chapters, made for listening in the dark. The Sun, The Earth, Venus, Mercury, Mars, Jupiter, Saturn, Uranus, Neptune and Pluto, each ten chapters long, each read aloud and scored with a low ambient bed.
+
+Everything ships inside the app: 101 narration tracks, every cover and chapter still, and the whole catalogue. There is no network call anywhere, no account, and nothing to download after install.
+
+### What it does
+
+- **Reads along.** Each chapter's script scrolls itself and lights the line being spoken, timed against measured audio rather than typed estimates, and any line can be tapped to seek to it.
+- **Remembers where you were.** Position, heard marks and preferences are kept on the device with Jetpack DataStore.
+- **Keeps playing.** A real `MediaSession` means lock screen and headphone controls work, and playback continues when the screen goes off.
+- **Stops gently.** The sleep timer fades the last half minute to silence instead of cutting the voice mid word.
+- **Stays quiet.** One optional ambient bed under the narration, mute that ramps rather than clicks, and narration speeds of 0.85, 1.0 and 1.15.
+
+### Building it
+
+Standard Android project, Gradle Kotlin DSL.
 
 ```bash
-gradle :app:assembleDebug
+./gradlew :app:assembleDebug     # a debug APK
+./gradlew :app:assembleRelease   # a release APK
 ```
+
+Requirements: JDK 17, Android SDK with `compileSdk 36`. `minSdk` is 24 and `targetSdk` is 36, so it installs on Android 7 and up and meets Google Play's 2026 requirement for new apps.
+
+Two things that trip up a fresh checkout, both handled here:
+
+- **The Gradle wrapper is committed**, including `gradle/wrapper/gradle-wrapper.jar`, so `./gradlew` works without a local Gradle. Gradle 9.3.1 matches AGP 9.1.1 in `gradle/libs.versions.toml`; raise them together or not at all.
+- **`debug.keystore` is committed.** `app/build.gradle.kts` signs with it, so without it every build fails. It is the standard public debug key (`androiddebugkey`, password `android`) and must never sign a store release.
+
+### Releasing
+
+`app/build.gradle.kts` currently signs the release build with the debug key, which is fine for sideloading and for Google AI Studio's own publishing flow, and not fine for a Play listing: Play will accept it once as an upload key, and a protected key is better. Before a store release, replace the `debugConfig` with a real keystore kept out of git.
+
+The store icon is not the launcher icon. Play wants a 512 by 512 PNG with no transparency, and the launcher art has rounded corners cut to transparency. Use a flattened copy for the listing.
+
+### Repository layout
+
+```
+app/src/main/java/com/thepause/app/   the app
+app/src/main/assets/                   catalogue, artwork and all 101 tracks
+masters/                               raw narration chunks the tracks were stitched from
+metadata.json                          AI Studio project descriptor
+```
+
+`masters/` holds the per-chapter recordings before they were joined. They are kept because they are the only copies of the source audio; nothing in the build reads them, so they may live outside the repository if size matters.
+
+<div align="center">
+<sub>Calm audio, ambient documentary, sleep player, space documentary, Sun documentary, Mercury documentary, Mars documentary, Jupiter documentary, Saturn documentary, Uranus documentary, Neptune documentary, Pluto documentary, deep space audio, night listening</sub>
+</div>

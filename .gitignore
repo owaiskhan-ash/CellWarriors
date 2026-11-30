@@ -8,10 +8,20 @@ dist/
 android/
 android-icons/
 capacitor.config.json.bak
-# signing material must never be committed
+# signing material must never be committed, with one deliberate exception:
+# the debug key. It is public by design (Android's SDK makes an identical one
+# per machine), it is what build.gradle.kts expects at the root, and without it
+# a fresh checkout cannot build at all. It must never sign a store release.
 *.jks
 *.keystore
+!debug.keystore
 release.jks
+
+# gradle and build output: never committed, always regenerated
+.gradle/
+build/
+*.iml
+local.properties
 
 # generated speech chunks and their text, rebuilt by tools/ when needed
 build/

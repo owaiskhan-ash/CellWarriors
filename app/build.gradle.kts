@@ -17,11 +17,27 @@ android {
     }
 
     signingConfigs {
+        // The committed debug key. Fine for sideloading, and what AI Studio's
+        // own publishing flow expects. It is public, so it must never be the
+        // final key for a store listing.
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+
+        // A real upload key, when one is supplied. CI passes these four
+        // properties from repository secrets; with none of them set this block
+        // configures nothing and release keeps falling back to the debug key.
+        val storePath = providers.gradleProperty("PAUSE_STORE_FILE").orNull
+        if (storePath != null) {
+            create("upload") {
+                storeFile = file(storePath)
+                storePassword = providers.gradleProperty("PAUSE_STORE_PASSWORD").orNull
+                keyAlias = providers.gradleProperty("PAUSE_KEY_ALIAS").orNull
+                keyPassword = providers.gradleProperty("PAUSE_KEY_PASSWORD").orNull
+            }
         }
     }
 
@@ -35,7 +51,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debugConfig")
+            // an upload key when one was supplied, the debug key otherwise
+            signingConfig =
+                if (providers.gradleProperty("PAUSE_STORE_FILE").isPresent)
+                    signingConfigs.getByName("upload")
+                else
+                    signingConfigs.getByName("debugConfig")
         }
     }
 
