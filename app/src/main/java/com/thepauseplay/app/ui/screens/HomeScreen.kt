@@ -1,4 +1,4 @@
-package com.thepause.app.ui.screens
+package com.thepauseplay.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -52,16 +52,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.thepause.app.R
-import com.thepause.app.data.PauseFormat
-import com.thepause.app.data.ResumePoint
-import com.thepause.app.data.SeriesData
-import com.thepause.app.ui.components.AssetImage
-import com.thepause.app.ui.components.GlassCard
-import com.thepause.app.ui.components.GlassCircleButton
-import com.thepause.app.ui.components.PulsingStarDot
-import com.thepause.app.ui.components.SpaceBackdrop
-import com.thepause.app.ui.theme.PauseColors
+import com.thepauseplay.app.R
+import com.thepauseplay.app.data.PauseFormat
+import com.thepauseplay.app.data.ResumePoint
+import com.thepauseplay.app.data.SeriesData
+import com.thepauseplay.app.ui.components.AssetImage
+import com.thepauseplay.app.ui.components.GlassCard
+import com.thepauseplay.app.ui.components.GlassCircleButton
+import com.thepauseplay.app.ui.components.PulsingStarDot
+import com.thepauseplay.app.ui.components.SpaceBackdrop
+import com.thepauseplay.app.ui.theme.PauseColors
 
 @Composable
 fun HomeScreen(

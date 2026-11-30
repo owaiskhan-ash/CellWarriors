@@ -1,4 +1,4 @@
-package com.thepause.app.ui.components
+package com.thepauseplay.app.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.thepause.app.ui.theme.PauseColors
+import com.thepauseplay.app.ui.theme.PauseColors
 
 @Composable
 fun AssetImage(

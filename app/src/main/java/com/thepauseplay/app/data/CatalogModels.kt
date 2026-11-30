@@ -1,4 +1,4 @@
-package com.thepause.app.data
+package com.thepauseplay.app.data
 
 import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable

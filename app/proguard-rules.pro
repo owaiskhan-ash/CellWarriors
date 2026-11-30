@@ -7,10 +7,10 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class com.thepause.app.**$$serializer { *; }
--keepclassmembers class com.thepause.app.** {
+-keep,includedescriptorclasses class com.thepauseplay.app.**$$serializer { *; }
+-keepclassmembers class com.thepauseplay.app.** {
     *** Companion;
 }
--keepclasseswithmembers class com.thepause.app.** {
+-keepclasseswithmembers class com.thepauseplay.app.** {
     kotlinx.serialization.KSerializer serializer(...);
 }

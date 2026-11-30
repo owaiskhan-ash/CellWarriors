@@ -1,4 +1,4 @@
-package com.thepause.app.audio
+package com.thepauseplay.app.audio
 
 import android.content.Context
 import android.media.AudioAttributes

@@ -24,6 +24,10 @@ Everything ships inside the app: 101 narration tracks, every cover and chapter s
 - **Stops gently.** The sleep timer fades the last half minute to silence instead of cutting the voice mid word.
 - **Stays quiet.** One optional ambient bed under the narration, mute that ramps rather than clicks, and narration speeds of 0.85, 1.0 and 1.15.
 
+### Package name
+
+The application id is `com.thepauseplay.app`. Play matches it exactly, and a mismatch is rejected with one line and no detail, so CI reads the id back out of the built bundle and fails on any difference.
+
 ### Building it
 
 Standard Android project, Gradle Kotlin DSL.
@@ -57,7 +61,7 @@ The store icon is not the launcher icon. Play wants a 512 by 512 PNG with no tra
 ### Repository layout
 
 ```
-app/src/main/java/com/thepause/app/   the app
+app/src/main/java/com/thepauseplay/app/   the app
 app/src/main/assets/                   catalogue, artwork and all 101 tracks
 masters/                               raw narration chunks the tracks were stitched from
 metadata.json                          AI Studio project descriptor

@@ -1,4 +1,4 @@
-package com.thepause.app.ui.components
+package com.thepauseplay.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -45,10 +45,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.thepause.app.R
-import com.thepause.app.data.ChapterData
-import com.thepause.app.data.SeriesData
-import com.thepause.app.ui.theme.PauseColors
+import com.thepauseplay.app.R
+import com.thepauseplay.app.data.ChapterData
+import com.thepauseplay.app.data.SeriesData
+import com.thepauseplay.app.ui.theme.PauseColors
 
 @Composable
 fun MiniPlayer(

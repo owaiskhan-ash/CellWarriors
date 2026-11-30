@@ -1,4 +1,4 @@
-package com.thepause.app.ui.components
+package com.thepauseplay.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -46,9 +46,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.thepause.app.R
-import com.thepause.app.data.EndAction
-import com.thepause.app.ui.theme.PauseColors
+import com.thepauseplay.app.R
+import com.thepauseplay.app.data.EndAction
+import com.thepauseplay.app.ui.theme.PauseColors
 import kotlin.math.ceil
 
 private val SPEED_OPTIONS = listOf(0.85f, 1.0f, 1.15f)
