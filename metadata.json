@@ -1,0 +1,8 @@
+{
+  "name": "The Pause",
+  "description": "Ten voiced series of space documentaries, a hundred chapters, written for listening in the dark.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
