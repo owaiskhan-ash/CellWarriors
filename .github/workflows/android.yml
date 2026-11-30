@@ -83,7 +83,7 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "Building $NAME ($CODE)"
 
-      - name: Use the upload key when one is configured
+      - name: Use a rotated key if one is configured
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -107,10 +107,7 @@ jobs:
           echo "Upload key in place."
 
       - name: Build APK and AAB
-        run: |
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace \
-            -Pandroid.injected.versionCode=${{ steps.v.outputs.code }} \
-            -Pandroid.injected.versionName=${{ steps.v.outputs.name }}
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
 
       - name: Collect and verify the artefacts
         run: |
@@ -121,12 +118,24 @@ jobs:
           cp "$APK" "out/the-pause-${{ steps.v.outputs.name }}.apk"
           cp "$AAB" "out/the-pause-${{ steps.v.outputs.name }}.aab"
           APKSIGNER="$(find "$ANDROID_HOME" -name apksigner | head -n1)"
+          APK="out/the-pause-${{ steps.v.outputs.name }}.apk"
+
+          # Play rejects a debug-signed bundle with a bare error line. Fail here
+          # instead, so a public release can never carry the debug key again.
+          CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
+          echo "$CERTS"
+          if echo "$CERTS" | grep -qi "CN=Android Debug"; then
+            echo "::error::Signed with the debug key. Play will reject this."
+            exit 1
+          fi
+          echo "Signed by the upload key, not the debug key."
+
           {
             echo "## The Pause ${{ steps.v.outputs.name }}"
             echo ""
             echo '```'
             ls -lh out
-            "$APKSIGNER" verify --print-certs "out/the-pause-${{ steps.v.outputs.name }}.apk" | head -n 6
+            echo "$CERTS" | head -n 4
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
