@@ -1,4 +1,4 @@
-package com.thepause.app.data
+package com.thepauseplay.app.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore

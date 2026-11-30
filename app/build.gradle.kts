@@ -5,17 +5,18 @@ plugins {
 }
 
 android {
-    namespace = "com.thepause.app"
+    namespace = "com.thepauseplay.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.thepause.app"
+        applicationId = "com.thepauseplay.app"
         minSdk = 24
         targetSdk = 36
         // Play refuses a bundle whose versionCode is not higher than the last
-        // one it accepted, so this rises on every upload.
-        versionCode = 2
-        versionName = "2.13.1"
+        // one it accepted, so this rises on every upload. A new package name is
+        // a new app with an empty history, so this restarts at 1.
+        versionCode = 1
+        versionName = "2.14.0"
     }
 
     signingConfigs {

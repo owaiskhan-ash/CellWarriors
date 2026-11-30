@@ -1,16 +1,16 @@
-package com.thepause.app.ui
+package com.thepauseplay.app.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.thepause.app.audio.PauseAudioEngine
-import com.thepause.app.data.CatalogRepository
-import com.thepause.app.data.ChapterData
-import com.thepause.app.data.EndAction
-import com.thepause.app.data.PauseFormat
-import com.thepause.app.data.PausePreferencesStore
-import com.thepause.app.data.ResumePoint
-import com.thepause.app.data.SeriesData
+import com.thepauseplay.app.audio.PauseAudioEngine
+import com.thepauseplay.app.data.CatalogRepository
+import com.thepauseplay.app.data.ChapterData
+import com.thepauseplay.app.data.EndAction
+import com.thepauseplay.app.data.PauseFormat
+import com.thepauseplay.app.data.PausePreferencesStore
+import com.thepauseplay.app.data.ResumePoint
+import com.thepauseplay.app.data.SeriesData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

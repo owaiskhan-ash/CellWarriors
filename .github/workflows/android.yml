@@ -130,6 +130,22 @@ jobs:
           fi
           echo "Signed by the upload key, not the debug key."
 
+          # Play matches the package name exactly. A mismatch is rejected with a
+          # bare line, so read it out of the bundle rather than trusting source.
+          AAB="out/the-pause-${{ steps.v.outputs.name }}.aab"
+          # The bundle manifest is protobuf. The package name is a length
+          # prefixed string in the string pool, so find the one occurrence of
+          # the expected shape rather than parsing protobuf without tooling.
+          PKG="$(unzip -p "$AAB" base/manifest/AndroidManifest.xml \
+                 | tr -c '[:print:]' '\n' \
+                 | grep -oE '^com(\.[a-z0-9_]+){2,}$' \
+                 | grep -v '^android\.' | head -n1)"
+          echo "package in the bundle: $PKG"
+          if [ "$PKG" != "com.thepauseplay.app" ]; then
+            echo "::error::Bundle package is '$PKG', Play expects 'com.thepauseplay.app'."
+            exit 1
+          fi
+
           {
             echo "## The Pause ${{ steps.v.outputs.name }}"
             echo ""

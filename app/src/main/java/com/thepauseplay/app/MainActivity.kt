@@ -1,4 +1,4 @@
-package com.thepause.app
+package com.thepauseplay.app
 
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -25,14 +25,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.thepause.app.ui.PauseViewModel
-import com.thepause.app.ui.components.MiniPlayer
-import com.thepause.app.ui.components.SettingsSheet
-import com.thepause.app.ui.screens.ChapterPlayerScreen
-import com.thepause.app.ui.screens.HomeScreen
-import com.thepause.app.ui.screens.SeriesScreen
-import com.thepause.app.ui.theme.PauseColors
-import com.thepause.app.ui.theme.ThePauseTheme
+import com.thepauseplay.app.ui.PauseViewModel
+import com.thepauseplay.app.ui.components.MiniPlayer
+import com.thepauseplay.app.ui.components.SettingsSheet
+import com.thepauseplay.app.ui.screens.ChapterPlayerScreen
+import com.thepauseplay.app.ui.screens.HomeScreen
+import com.thepauseplay.app.ui.screens.SeriesScreen
+import com.thepauseplay.app.ui.theme.PauseColors
+import com.thepauseplay.app.ui.theme.ThePauseTheme
 import kotlinx.serialization.Serializable
 
 @Serializable
