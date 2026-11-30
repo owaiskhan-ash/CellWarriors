@@ -89,7 +89,7 @@ export function SeriesPage({
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image={series.backdrop} mobile={series.backdropMobile} />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 py-6 pb-28 sm:px-8 sm:py-9 sm:pb-32">
+      <main className="relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"
@@ -99,7 +99,7 @@ export function SeriesPage({
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
             Series
           </button>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
             {offline.count > 0
               ? `${offline.count} saved offline`
               : `${heard} of ${chapters.length} heard`}
@@ -153,12 +153,6 @@ export function SeriesPage({
         {/* chapters */}
         <LiquidGlass
           material="clear"
-          appearance="dark"
-          refraction={18}
-          bezel={24}
-          blur={1}
-          saturation={0.85}
-          brightness={1.02}
           className="lg-rim animate-rise rounded-[28px] p-2.5 sm:p-3"
           aria-label="Chapter list"
         >
@@ -203,7 +197,7 @@ export function SeriesPage({
                       )}
                     </span>
 
-                    <span className="w-6 shrink-0 text-center text-[12px] font-medium tabular-nums text-white/30">
+                    <span className="w-6 shrink-0 text-center text-[12px] font-medium tabular-nums text-white/45">
                       {String(ch.number).padStart(2, "0")}
                     </span>
 
@@ -218,7 +212,7 @@ export function SeriesPage({
                           </span>
                         )}
                       </span>
-                      <small className="text-[11px] uppercase tracking-[0.14em] text-white/35">
+                      <small className="text-[11px] uppercase tracking-[0.14em] text-white/50">
                         {voiced
                           ? `voiced · ${runtime(track)}`
                           : "script ready · voicing soon"}
@@ -233,7 +227,7 @@ export function SeriesPage({
                     {closed ? (
                       <Lock className="h-3.5 w-3.5 shrink-0 text-white/20" strokeWidth={2} />
                     ) : (
-                      <ArrowRight className="h-4 w-4 shrink-0 text-white/25 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/60" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/70" />
                     )}
                   </button>
                 </li>

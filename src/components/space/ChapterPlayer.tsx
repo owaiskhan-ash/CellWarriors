@@ -70,7 +70,7 @@ function ProgressBar({
           style={{ width: `${progress}%` }}
         />
       </div>
-      <div className="mt-2 flex justify-between text-[11px] tabular-nums tracking-[0.12em] text-white/35">
+      <div className="mt-2 flex justify-between text-[11px] tabular-nums tracking-[0.12em] text-white/50">
         <span>{fmt(elapsed)}</span>
         <span>{fmt(duration)}</span>
       </div>
@@ -134,7 +134,7 @@ function ScriptLines({
             "rounded-xl px-2.5 py-1.5 text-[12.5px] leading-relaxed transition-[background-color,color,opacity] duration-700 ease-out",
             i === activeCue
               ? "bg-white/[0.09] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
-              : "text-white/30"
+              : "text-white/40"
           )}
         >
           {cue.text}
@@ -208,6 +208,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
     muted,
     bedOn,
     endAction,
+    failed,
     toggle,
     selectSeriesChapter,
     seek,
@@ -267,7 +268,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image={series.backdrop} mobile={series.backdropMobile} />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 py-6 pb-28 sm:px-8 sm:py-9 sm:pb-32">
+      <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"
@@ -277,7 +278,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
             {series.title}
           </button>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
             Chapter {String(chapter.number).padStart(2, "0")} /{" "}
             {series.chapterList.length}
           </span>
@@ -286,12 +287,6 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
         {/* the player */}
         <LiquidGlass
           material="clear"
-          appearance="dark"
-          refraction={26}
-          bezel={28}
-          blur={1}
-          saturation={0.85}
-          brightness={1.02}
           interactive
           className="lg-rim animate-rise flex flex-col gap-5 rounded-[34px] p-5 sm:p-8"
           aria-label="Chapter player"
@@ -307,8 +302,12 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
               <h1 className="text-[26px] font-light leading-tight tracking-tight text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.5)] sm:text-[34px]">
                 {chapter.title}
               </h1>
-              <p className="mt-2 text-[12px] text-white/45">
-                {hasAudio ? `voiced · ${length}` : "script ready · voicing soon"}
+              <p className="mt-2 text-[12px] text-white/55">
+                {failed
+                  ? "audio did not arrive · check the connection"
+                  : hasAudio
+                    ? `voiced · ${length}`
+                    : "script ready · voicing soon"}
               </p>
             </div>
             <img
@@ -453,12 +452,6 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
         {/* script: follows the audio, highlight on the line being read */}
         <LiquidGlass
           material="clear"
-          appearance="dark"
-          refraction={16}
-          bezel={22}
-          blur={1}
-          saturation={0.85}
-          brightness={1.02}
           className="lg-rim animate-rise-late rounded-[26px] p-5 sm:p-6"
           aria-label="Chapter script"
         >
@@ -466,7 +459,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
             <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
               Script
             </h2>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-white/30">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">
               {chapter.cues.length} lines
             </span>
           </div>

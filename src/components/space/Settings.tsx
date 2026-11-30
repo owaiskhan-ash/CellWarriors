@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { usePlayer } from "@/components/space/PlayerProvider";
+import { clearListened } from "@/lib/space/listened";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,10 +42,10 @@ function Row({
   return (
     <div className="flex flex-col gap-3 border-b border-white/[0.07] py-4 last:border-b-0">
       <div className="flex items-center gap-3">
-        <span className="text-white/45">{icon}</span>
+        <span className="text-white/60">{icon}</span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium text-white">{title}</p>
-          {note && <p className="mt-0.5 text-[11px] leading-snug text-white/40">{note}</p>}
+          {note && <p className="mt-0.5 text-[11px] leading-snug text-white/60">{note}</p>}
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 pl-8">{children}</div>
@@ -196,8 +197,11 @@ export function Settings({ onClose }: { onClose: () => void }) {
           <Chip
             active={false}
             onClick={() => {
+              // through the store, so the ticks disappear on the screens that
+              // are still mounted behind this sheet
+              clearListened();
               try {
-                localStorage.removeItem("pause.listened");
+                // resume keeps no in-memory copy: it is re-read on focus
                 localStorage.removeItem("pause.position");
               } catch {
                 /* storage blocked */
@@ -215,7 +219,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
           </Chip>
         </Row>
 
-        <p className="mt-4 text-center text-[10px] uppercase tracking-[0.18em] text-white/25">
+        <p className="mt-4 text-center text-[10px] uppercase tracking-[0.18em] text-white/45">
           The Pause · everything stays on this device
         </p>
       </div>

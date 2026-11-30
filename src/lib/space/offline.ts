@@ -16,7 +16,24 @@ import { asset } from "@/lib/utils";
  */
 
 const KEY = "pause.offline";
-const CACHE = "pause-audio-v1";
+/**
+ * The cache name, in order of trust: what the worker told us, what an earlier
+ * page learned and stored, then this build's default. The worker owns the real
+ * name; keeping a copy here means an edit to sw.js alone can never make the
+ * page look in a cache the worker is about to delete.
+ */
+const DEFAULT_CACHE = "pause-audio-v1";
+const CACHE_KEY = "pause.cacheName";
+let workerCache = "";
+
+const knownCache = (): string => {
+  if (workerCache) return workerCache;
+  try {
+    return localStorage.getItem(CACHE_KEY) || DEFAULT_CACHE;
+  } catch {
+    return DEFAULT_CACHE;
+  }
+};
 /** well under any sane quota, and more than the catalogue will ever be */
 const MAX_BYTES = 120 * 1024 * 1024;
 
@@ -61,7 +78,7 @@ export const offlineId = (seriesId: string, chapter: number) => `${seriesId}:${c
 export async function isOffline(seriesId: string, chapter: number): Promise<boolean> {
   if (!offlineSupported()) return false;
   try {
-    const c = await caches.open(CACHE);
+    const c = await caches.open(knownCache());
     return Boolean(await c.match(audioKey(seriesId, chapter)));
   } catch {
     return false;
@@ -72,7 +89,7 @@ export async function isOffline(seriesId: string, chapter: number): Promise<bool
 export async function saveOffline(seriesId: string, chapter: number): Promise<boolean> {
   if (!offlineSupported()) return false;
   try {
-    const c = await caches.open(CACHE);
+    const c = await caches.open(knownCache());
     const url = audioKey(seriesId, chapter);
     const existing = await c.match(url);
     if (!existing) {
@@ -94,7 +111,7 @@ export async function saveOffline(seriesId: string, chapter: number): Promise<bo
 export async function removeOffline(seriesId: string, chapter: number): Promise<void> {
   if (!offlineSupported()) return;
   try {
-    const c = await caches.open(CACHE);
+    const c = await caches.open(knownCache());
     await c.delete(audioKey(seriesId, chapter));
   } catch {
     /* nothing to do */
@@ -115,13 +132,25 @@ export async function estimateSize(): Promise<number> {
  * is the whole point, and it gives the audio element a duration straight
  * away instead of a range request on every seek.
  */
-export async function cachedAudioUrl(url: string): Promise<string | null> {
+export async function cachedAudioUrl(
+  url: string,
+  /** returns true when the caller no longer wants the URL */
+  abandoned: () => boolean = () => false
+): Promise<string | null> {
   if (!offlineSupported()) return null;
   try {
-    const c = await caches.open(CACHE);
+    const c = await caches.open(knownCache());
     const hit = await c.match(url);
     if (!hit) return null;
-    return URL.createObjectURL(await hit.blob());
+    const objectUrl = URL.createObjectURL(await hit.blob());
+    // The caller can lose interest while this is in flight (a tap on another
+    // chapter). Its cleanup has already run by then, so nobody else would
+    // ever revoke this handle and the whole track would stay in memory.
+    if (abandoned()) {
+      URL.revokeObjectURL(objectUrl);
+      return null;
+    }
+    return objectUrl;
   } catch {
     return null;
   }
@@ -154,7 +183,31 @@ export function useOffline() {
 /** Wire the service worker once, at startup, if the browser has one. */
 export function registerOfflineWorker(): void {
   if (!offlineSupported()) return;
-  navigator.serviceWorker.register(asset("/sw.js")).catch(() => {
-    /* private mode, or served without a scope, downloads just won't persist */
-  });
+  navigator.serviceWorker
+    .register(asset("/sw.js"))
+    .then(() => {
+      // Ask the worker for the cache name it owns. If it does not answer, the
+      // stored name or the built-in default is used instead, so downloads keep
+      // working either way.
+      const ask = () => {
+        const worker = navigator.serviceWorker.controller;
+        if (worker) worker.postMessage({ type: "pause:cache-name" });
+      };
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        const data = event.data as { type?: string; name?: string } | null;
+        if (data?.type !== "pause:cache-name" || !data.name) return;
+        workerCache = data.name;
+        try {
+          localStorage.setItem(CACHE_KEY, data.name);
+        } catch {
+          /* storage blocked, the in-memory name still works this session */
+        }
+      });
+      ask();
+      // A worker replaced mid-session takes the cache name with it
+      navigator.serviceWorker.addEventListener("controllerchange", ask);
+    })
+    .catch(() => {
+      /* private mode, or served without a scope, downloads just won't persist */
+    });
 }

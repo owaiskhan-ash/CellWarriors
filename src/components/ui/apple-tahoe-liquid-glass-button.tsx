@@ -13,34 +13,24 @@ import { cn } from "@/lib/utils";
  * runs per frame, and it still reads as glass over the drifting backdrop.
  */
 
-export type LiquidGlassMode = "auto" | "refract" | "frost";
 export type GlassMaterial = "clear" | "regular";
-export type GlassAppearance = "light" | "dark";
-export type GlassMotion = "full" | "reduced" | "none";
-export type GlassEngine = "chromium" | "webkit" | "gecko";
 
+/**
+ * What a surface can be told.
+ *
+ * The old engine took refraction, bezel, dispersion and the rest. Those were
+ * left here as accepted-but-ignored props after it was removed, which meant
+ * sixteen call sites were still tuning numbers for nothing and every one of
+ * them ended up on the DOM as an invalid attribute. They are gone; these are
+ * the four that do something.
+ */
 export interface LiquidGlassOptions {
   material?: GlassMaterial;
-  appearance?: GlassAppearance;
-  /** accepted for source compatibility, no longer used */
-  refraction?: number;
-  bezel?: number;
-  blur?: number;
-  saturation?: number;
-  brightness?: number;
-  dispersion?: number;
-  fallbackBlur?: number;
-  mode?: LiquidGlassMode;
-  interactive?: boolean;
-  motion?: GlassMotion;
-  fluid?: boolean;
+  /** a flat wash over the fill, for a surface that needs a series colour */
   tint?: string;
+  /** paint the hover state, for a surface that is clickable */
+  interactive?: boolean;
 }
-
-export const detectEngine = (): GlassEngine =>
-  typeof navigator !== "undefined" && /Firefox/i.test(navigator.userAgent)
-    ? "gecko"
-    : "chromium";
 
 const COMPONENT_THEME = {
   "--lg-shadow": "0 2px 8px rgb(0 0 0 / 0.1), 0 8px 24px -6px rgb(0 0 0 / 0.16)",

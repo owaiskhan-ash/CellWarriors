@@ -29,8 +29,8 @@ const ProgressLine = memo(function ProgressLine() {
  * not on that chapter's screen, so the audio keeps going while browsing.
  *
  * Deliberately a plain glass capsule rather than a LiquidGlass surface: this
- * sits over a moving backdrop at the edge of the screen, where the refraction
- * maps cost more than they show. One backdrop blur, one thin rim.
+ * sits over a moving backdrop at the edge of the screen, where a second
+ * backdrop filter is pure cost for no visible gain. One blur, one thin rim.
  */
 export function MiniPlayer({
   visibleChapter,
