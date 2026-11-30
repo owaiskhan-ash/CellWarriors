@@ -73,7 +73,9 @@ export function markListened(seriesId: string, chapterNumber: number): void {
  * raw delete would leave the ticks on screen until a reload.
  */
 export function clearListened(): void {
-  if (cache.length === 0) return;
+  // Always write, even when the in-memory list looks empty: it is only read
+  // once at module load, so a fresh page whose marks are still on disk would
+  // otherwise be cleared in memory and left untouched in storage.
   publish([]);
 }
 

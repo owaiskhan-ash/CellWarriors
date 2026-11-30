@@ -12,7 +12,9 @@
     "cap:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:build": "npm run cap:sync && cd android && ./gradlew assembleRelease",
-    "icons": "python3 tools/build_app_icons.py"
+    "icons": "python3 tools/build_app_icons.py",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@capacitor/cli": "^6.2.4",
@@ -29,13 +31,19 @@
   "devDependencies": {
     "@capacitor/android": "^6.2.4",
     "@tailwindcss/postcss": "^4.1.11",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
     "postcss": "^8.5.1",
     "tailwindcss": "^4.1.11",
     "typescript": "~5.7.3",
-    "vite": "^6.0.7"
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
   }
 }

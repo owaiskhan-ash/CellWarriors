@@ -28,6 +28,7 @@ function DownloadToggle({
 }) {
   const { supported, has, save, remove } = useOffline();
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   if (!supported || disabled) return <span className="h-8 w-8 shrink-0" />;
 
   const saved = has(seriesId, chapter);
@@ -41,8 +42,15 @@ function DownloadToggle({
         e.stopPropagation();
         if (busy) return;
         setBusy(true);
-        if (saved) await remove(seriesId, chapter);
-        else await save(seriesId, chapter);
+        setFailed(false);
+        // a save can fail: storage full, a dropped network or a private window.
+        // Say so rather than leaving the icon looking like an untouched offer.
+        if (saved) {
+          await remove(seriesId, chapter);
+          setFailed(false);
+        } else {
+          setFailed(!(await save(seriesId, chapter)));
+        }
         setBusy(false);
       }}
       onKeyDown={(e) => {
@@ -53,9 +61,10 @@ function DownloadToggle({
       }}
       className={cn(
         "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-200",
+        failed && "ring-1 ring-[#e08a63]/70",
         saved
           ? "text-[#ffcf9a]/85 hover:bg-white/[0.08] hover:text-white"
-          : "text-white/25 hover:bg-white/[0.08] hover:text-white/80"
+          : "text-white/45 hover:bg-white/[0.08] hover:text-white/80"
       )}
     >
       {busy ? (
@@ -65,6 +74,9 @@ function DownloadToggle({
       ) : (
         <Download className="h-3.5 w-3.5" strokeWidth={1.9} />
       )}
+      <span role="status" aria-live="polite" className="sr-only">
+        {failed ? "That download did not finish" : ""}
+      </span>
     </span>
   );
 }
@@ -89,7 +101,7 @@ export function SeriesPage({
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image={series.backdrop} mobile={series.backdropMobile} />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
+      <main id="pause-main" tabIndex={-1} className="outline-none relative z-10 mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"

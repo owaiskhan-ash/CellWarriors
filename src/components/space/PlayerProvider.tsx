@@ -131,6 +131,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => restored?.chapterNumber ?? 1
   );
   const [playing, setPlaying] = useState(false);
+  // What the element is actually doing, readable from a listener that must not
+  // depend on the render it was created in.
+  const playingRef = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
   const [activeCue, setActiveCue] = useState(-1);
@@ -265,8 +268,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onError = () => {
       if (disposed) return;
       setFailed(true);
+      playingRef.current = false;
       setPlaying(false);
     };
+    // A phone that reclaims the WebView's audio, or a finished sleep fade,
+    // stops the element without telling React. Without this the tabs and the
+    // play button would go on claiming the chapter is running.
+    const onNativePause = () => {
+      if (disposed) return;
+      if (playingRef.current) {
+        playingRef.current = false;
+        setPlaying(false);
+      }
+    };
+    a.addEventListener("pause", onNativePause);
     setFailed(false);
     a.addEventListener("error", onError);
     a.addEventListener("timeupdate", onTime);
@@ -282,6 +297,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("loadedmetadata", onMeta);
       a.removeEventListener("error", onError);
+      a.removeEventListener("pause", onNativePause);
       if (stillOurs) {
         a.pause();
         if (audioRef.current === a) audioRef.current = null;
@@ -361,6 +377,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
     }
+    playingRef.current = false;
     setPlaying(false);
     setActiveCue(-1);
   }, [endAction, chapterNumber]);
@@ -442,6 +459,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setChapterNumber(n);
         setElapsed(0);
         setActiveCue(-1);
+        playingRef.current = true;
         setPlaying(true);
         // Only start the chapter that is loaded when this fires: a second tap
         // inside the delay replaces the element, and the first timer must not
@@ -457,12 +475,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       audioRef.current?.play().catch(() => {});
       if (bedOn) bedRef.current?.play().catch(() => {});
+      playingRef.current = true;
       setPlaying(true);
     },
     [chapterNumber, bedOn]
   );
 
   const pause = useCallback(() => {
+    playingRef.current = false;
     audioRef.current?.pause();
     bedRef.current?.pause();
     setPlaying(false);
@@ -513,6 +533,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setElapsed(0);
     setActiveCue(-1);
     if (autoplay) {
+      playingRef.current = true;
       setPlaying(true);
       // the element for the new chapter mounts on the next commit; only start
       // it if this chapter is still the one loaded when the delay ends, so a

@@ -26,6 +26,15 @@ export default function App() {
 
   return (
     <PlayerProvider>
+      {/* Home is a long list of cards. Without this, a keyboard has to walk
+          every one of them before it reaches the player controls. */}
+      <a
+        href="#pause-main"
+        className="sr-only rounded-full bg-white px-4 py-2 text-[12px] font-semibold text-[#0d1a29] focus:not-sr-only focus:absolute focus:left-4 focus:top-[max(1rem,env(safe-area-inset-top))] focus:z-[60]"
+      >
+        Skip to the main content
+      </a>
+
       {view.screen === "home" && (
         <Home onOpenSeries={openSeries} onOpenChapter={openChapter} />
       )}

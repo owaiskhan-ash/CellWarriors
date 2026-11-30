@@ -268,7 +268,7 @@ export function ChapterPlayer({ seriesId, chapterNumber, onBack, onNavigate }: P
     <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#05080f] text-[#eef4fb]">
       <Backdrop image={series.backdrop} mobile={series.backdropMobile} />
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
+      <main id="pause-main" tabIndex={-1} className="outline-none relative z-10 mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pt-9 sm:pb-32">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"

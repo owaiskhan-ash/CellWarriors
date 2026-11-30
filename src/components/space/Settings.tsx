@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Gauge,
@@ -79,6 +79,10 @@ function Chip({
   );
 }
 
+/** Everything inside the sheet that a keyboard can land on. */
+const FOCUSABLE =
+  'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 export function Settings({ onClose }: { onClose: () => void }) {
   const {
     endAction,
@@ -92,13 +96,49 @@ export function Settings({ onClose }: { onClose: () => void }) {
     setBedOn,
   } = usePlayer();
   const [cleared, setCleared] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
+  // A modal that leaves focus on the page behind it is not modal to anyone
+  // using a keyboard or a screen reader: Tab would walk into content that is
+  // covered by this sheet while aria-modal claims it is out of reach. Move
+  // focus in on open, keep it in while it is open, and hand it back on close.
   useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const returnTo = document.activeElement as HTMLElement | null;
+    const first = sheet.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? sheet).focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (items.length === 0) return;
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === firstItem || active === sheet)) {
+        e.preventDefault();
+        lastItem.focus();
+      } else if (!e.shiftKey && active === lastItem) {
+        e.preventDefault();
+        firstItem.focus();
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    sheet.addEventListener("keydown", onKey);
+    return () => {
+      sheet.removeEventListener("keydown", onKey);
+      // Hand focus back. The sheet is already detached by the time this runs,
+      // so asking whether it still holds focus answers no every single time;
+      // the only thing worth checking is that the opener is still on the page.
+      if (returnTo?.isConnected) returnTo.focus();
+    };
   }, [onClose]);
 
   return (
@@ -115,7 +155,11 @@ export function Settings({ onClose }: { onClose: () => void }) {
         className="absolute inset-0 cursor-pointer bg-[#02040a]/70 backdrop-blur-sm"
       />
 
-      <div className="animate-rise relative m-0 w-full max-w-md overflow-hidden rounded-t-[28px] border border-white/[0.12] bg-[#0a0f18]/95 p-5 shadow-[0_40px_90px_-30px_rgba(0,0,0,1)] backdrop-blur-xl sm:m-4 sm:rounded-[28px] sm:p-6">
+      <div
+        ref={sheetRef}
+        tabIndex={-1}
+        className="animate-rise relative m-0 w-full max-w-md overflow-hidden rounded-t-[28px] border border-white/[0.12] bg-[#0a0f18]/95 p-5 outline-none shadow-[0_40px_90px_-30px_rgba(0,0,0,1)] backdrop-blur-xl sm:m-4 sm:rounded-[28px] sm:p-6"
+      >
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-white/55">
             Settings

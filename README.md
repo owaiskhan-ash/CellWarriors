@@ -29,6 +29,10 @@ npm run dev     # http://localhost:5173
 npm run build   # tsc -b then vite, into dist/
 ```
 
+`npm test` runs the player and accessibility tests. They render the real app in
+a simulated browser, so a broken aria tree or a screen that claims to be
+playing while the audio has stopped fails the build rather than shipping.
+
 `npm run build` is the check that matters. It runs the type checker and the
 bundler together, so a type error fails the build rather than slipping through.
 
@@ -54,6 +58,14 @@ worker is picked up. `public/404.html` covers hosts that ignore rewrites.
 ### Stack
 
 React 18 · TypeScript · Vite · Tailwind CSS v4 · Capacitor (Android)
+
+### Store assets
+
+`public/icons/icon-1024-store.png` (1024, no transparency) and
+`public/icons/icon-512-store.png` are flattened copies of the app icon. Google
+Play will not accept the launcher icon for a listing: it requires a square PNG
+with no alpha channel, and the launcher icon has rounded corners cut out to
+transparency. The originals are untouched and still what the app installs.
 
 ### Android
 
