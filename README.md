@@ -4,7 +4,7 @@
 
 **Press play. The world can wait.**
 
-A calm audio player for space documentaries. Three voiced series, thirty chapters, scored for listening in the dark.
+A calm audio player for space documentaries. Four voiced series, forty chapters, scored for listening in the dark.
 
 [**Download the Android APK**](https://github.com/owaiskhan-ash/ThePause/releases/latest) · [Source](#run-it) · [Docs](docs/ANDROID.md)
 
@@ -16,7 +16,7 @@ A calm audio player for space documentaries. Three voiced series, thirty chapter
 
 An ambient documentary player for people who cannot sleep, or do not want to think for a while.
 
-All three are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is the planet next door: a world the same size as ours that took a different path, and what that says about this one. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
+All four are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is the planet next door: a world the same size as ours that took a different path, and what that says about this one. **Mercury** is the nearest world to the Sun: a day longer than its year, ice in craters that never see light, and a planet stripped almost to its iron core, read by the deepest voice in the collection. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
 
 Offline-first PWA. Also ships as an Android APK.
 
@@ -30,7 +30,7 @@ npm run build   # static bundle in dist/
 
 ### Features
 
-- Thirty voiced chapters across three series, each with its own artwork and narrator
+- Forty voiced chapters across four series, each with its own artwork and narrator
 - Self-scrolling script that follows the narration
 - Floating mini player that keeps playing while you browse
 - Resume where you stopped, across refreshes
@@ -46,5 +46,5 @@ React 18 · TypeScript · Vite · Tailwind CSS v4 · Capacitor (Android)
 Push a `v*` tag and GitHub Actions builds, signs and publishes the APK. To build locally, see [docs/ANDROID.md](docs/ANDROID.md).
 
 <div align="center">
-<sub>Calm audio, ambient documentary, sleep player, space podcast, Sun documentary, deep space audio, night listening</sub>
+<sub>Calm audio, ambient documentary, sleep player, space podcast, Sun documentary, Mercury documentary, deep space audio, night listening</sub>
 </div>

@@ -6,9 +6,11 @@ import type { Chapter } from "@/data/chapters";
 import { CHAPTERS } from "@/data/chapters";
 import { EARTH_CHAPTERS } from "@/data/earth";
 import { VENUS_CHAPTERS } from "@/data/venus";
+import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
+import { MERCURY_AUDIO } from "@/lib/space/mercury-timings";
 
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
@@ -109,6 +111,27 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `venus-${n}`,
     track: (n: number) => `/space/chapters/venus-${n}.mp3`,
     still: (n: number) => `/space/venus-ch${n}.jpg`,
+  },
+  {
+    id: "mercury",
+    ordinal: "Four",
+    title: "Mercury",
+    subtitle: "A world that stopped",
+    blurb:
+      "Ten chapters on the nearest world to the Sun: how it was found, a day twice as long as its year, ice hiding in craters that never see light, and what a planet stripped to its iron core can tell us about all the others. Read slowly, by a deep voice.",
+    cover: "/space/mercury.jpg",
+    backdrop: "/space/mercury-sky.jpg",
+    backdropMobile: "/space/mercury-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#c9cdd6",
+    chapterList: MERCURY_CHAPTERS,
+    audio: MERCURY_AUDIO,
+    audioId: (n: number) => `mercury-${n}`,
+    track: (n: number) => `/space/chapters/mercury-${n}.mp3`,
+    still: (n: number) => `/space/mercury-ch${n}.jpg`,
   },
 ];
 
