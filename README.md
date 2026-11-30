@@ -23,10 +23,14 @@ Offline-first PWA. Also ships as an Android APK.
 ### Run it
 
 ```bash
-npm install
+npm install     # first, always: without it tsc is not installed and npx
+                # will try to fetch an unrelated package of the same name
 npm run dev     # http://localhost:5173
-npm run build   # static bundle in dist/
+npm run build   # tsc -b then vite, into dist/
 ```
+
+`npm run build` is the check that matters. It runs the type checker and the
+bundler together, so a type error fails the build rather than slipping through.
 
 ### Features
 

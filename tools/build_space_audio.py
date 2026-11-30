@@ -150,6 +150,9 @@ def existing_timings():
     except FileNotFoundError:
         return {}
     found = {}
+    # the brackets below are real brackets in the generated file, so they must
+    # not be escaped here; escaping them made every entry look absent and the
+    # writer then silently dropped the chapters it could not rebuild
     for m in re.finditer(r"(ch\d+): \{ duration: ([\d.]+), cues: \[(.*?)\] \},", src):
         key, dur, cues = m.group(1), float(m.group(2)), m.group(3)
         pairs = [[float(a), float(b)] for a, b in re.findall(r"\[([\d.]+),([\d.]+)\]", cues)]
@@ -180,6 +183,15 @@ def main():
     def fmt_entry(k, v):
         cues = ",".join(f"[{a},{b}]" for a, b in v["cues"])
         return f'  {k}: {{ duration: {v["duration"]}, cues: [{cues}] }},'
+    # A rebuild should only ever add to the catalogue. If the result is shorter
+    # than what is already committed, something went wrong reading it, and the
+    # right move is to stop rather than write a truncated file.
+    keep = existing_timings()
+    if len(result) < len(keep):
+        raise SystemExit(
+            f"refusing to write: {len(keep)} chapters committed, only {len(result)} after rebuild"
+        )
+
     body = "\n".join(fmt_entry(k, v) for k, v in result.items())
     with open(TS, "w", encoding="utf-8") as f:
         f.write(
