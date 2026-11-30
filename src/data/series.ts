@@ -8,6 +8,7 @@ import { EARTH_CHAPTERS } from "@/data/earth";
 import { VENUS_CHAPTERS } from "@/data/venus";
 import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { MARS_CHAPTERS } from "@/data/mars";
+import { JUPITER_CHAPTERS } from "@/data/jupiter";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
@@ -155,6 +156,27 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `mars-${n}`,
     track: (n: number) => `/space/chapters/mars-${n}.mp3`,
     still: (n: number) => `/space/mars-ch${n}.jpg`,
+  },
+  {
+    id: "jupiter",
+    ordinal: "Six",
+    title: "Jupiter",
+    subtitle: "The giant at the centre",
+    blurb:
+      "Ten chapters on the largest planet: why it never became a star, the bands and storms that outlive civilisations, what is under the clouds, the four moons Galileo found, the oceans hidden beneath their ice, and what the next two missions will find there. Read by the same deep voice as Mercury and Mars.",
+    cover: "/space/jupiter.jpg",
+    backdrop: "/space/jupiter-sky.jpg",
+    backdropMobile: "/space/jupiter-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 0,
+    locked: true,
+    coming: "Coming soon",
+    accent: "#e0b184",
+    chapterList: JUPITER_CHAPTERS,
+    audio: {},
+    audioId: (n: number) => `jupiter-${n}`,
+    track: (n: number) => `/space/chapters/jupiter-${n}.mp3`,
+    still: (n: number) => `/space/jupiter-ch${n}.jpg`,
   },
 ];
 
