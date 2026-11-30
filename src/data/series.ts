@@ -12,9 +12,11 @@ import { JUPITER_CHAPTERS } from "@/data/jupiter";
 import { SATURN_CHAPTERS } from "@/data/saturn";
 import { URANUS_CHAPTERS } from "@/data/uranus";
 import { NEPTUNE_CHAPTERS } from "@/data/neptune";
+import { PLUTO_CHAPTERS } from "@/data/pluto";
 import { SATURN_AUDIO } from "@/lib/space/saturn-timings";
 import { URANUS_AUDIO } from "@/lib/space/uranus-timings";
 import { NEPTUNE_AUDIO } from "@/lib/space/neptune-timings";
+import { PLUTO_AUDIO } from "@/lib/space/pluto-timings";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
@@ -247,6 +249,27 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `neptune-${n}`,
     track: (n: number) => `/space/chapters/neptune-${n}.mp3`,
     still: (n: number) => `/space/neptune-ch${n}.jpg`,
+  },
+  {
+    id: "pluto",
+    ordinal: "Ten",
+    title: "Pluto",
+    subtitle: "The far country",
+    blurb:
+      "Ten chapters on the world at the edge: found by accident in nineteen thirty, demoted in two thousand and six, and then found to be one of the most interesting places in the solar system. A heart-shaped glacier that moves, mountains of water ice, an ocean under the ice, and a moon so large the two circle each other. What New Horizons saw, and the liquid nitrogen still arriving from below this year.",
+    cover: "/space/pluto.jpg",
+    backdrop: "/space/pluto-sky.jpg",
+    backdropMobile: "/space/pluto-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#d8a2b8",
+    chapterList: PLUTO_CHAPTERS,
+    audio: PLUTO_AUDIO,
+    audioId: (n: number) => `pluto-${n}`,
+    track: (n: number) => `/space/chapters/pluto-${n}.mp3`,
+    still: (n: number) => `/space/pluto-ch${n}.jpg`,
   },
 ];
 
