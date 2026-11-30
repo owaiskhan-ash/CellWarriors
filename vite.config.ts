@@ -10,6 +10,14 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },
+  build: {
+    // The chapter scripts are the bulk of the bundle: a hundred chapters of
+    // prose plus their measured cue timings all ship together. At ten series
+    // that is around 520 kB raw, 168 kB gzipped including the audio player.
+    // The warning is raised to the real figure rather than left to fire on
+    // every build, which is how a warning stops being read.
+    chunkSizeWarningLimit: 560,
+  },
   server: {
     host: "0.0.0.0",
     port: 5173,

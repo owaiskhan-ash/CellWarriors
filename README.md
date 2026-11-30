@@ -4,7 +4,7 @@
 
 **Press play. The world can wait.**
 
-A calm audio player for space documentaries. Seven voiced series, seventy chapters, scored for listening in the dark.
+A calm audio player for space documentaries. Ten voiced series, a hundred chapters, scored for listening in the dark.
 
 [**Download the Android APK**](https://github.com/owaiskhan-ash/ThePause/releases/latest) · [Source](#run-it) · [Docs](docs/ANDROID.md)
 
@@ -16,7 +16,7 @@ A calm audio player for space documentaries. Seven voiced series, seventy chapte
 
 An ambient documentary player for people who cannot sleep, or do not want to think for a while.
 
-All seven are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is the planet next door: a world the same size as ours that took a different path, and what that says about this one. **Mercury** is the nearest world to the Sun: a day longer than its year, ice in craters that never see light, and a planet stripped almost to its iron core, read by the deepest voice in the collection. **Mars** is the red planet: the canals that never existed, the air that was taken, the water that may once have run there, and the machines still working on the surface. **Jupiter** is the giant at the centre: a planet that never lit up, bands that outlive civilisations, four moons found in sixteen ten, the oceans hidden under their ice. **Saturn** is the world with a halo: a planet light enough to float, rings thinner than paper and younger than the dinosaurs, a storm that wraps the whole planet once a generation, and two moons that matter more than the rest, one with rivers and lakes under an orange sky, the other throwing its ocean into space. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
+All ten are voiced, ten chapters each. The Sun covers how a star forms, makes light and dies. The Earth covers the ground we stand on: how a molten ball cooled into oceans, how rock became soil, and what the thin film of life has done to the whole planet. **Venus** is the planet next door: a world the same size as ours that took a different path, and what that says about this one. **Mercury** is the nearest world to the Sun: a day longer than its year, ice in craters that never see light, and a planet stripped almost to its iron core, read by the deepest voice in the collection. **Mars** is the red planet: the canals that never existed, the air that was taken, the water that may once have run there, and the machines still working on the surface. **Jupiter** is the giant at the centre: a planet that never lit up, bands that outlive civilisations, four moons found in sixteen ten, the oceans hidden under their ice. **Saturn** is the world with a halo: a planet light enough to float, rings thinner than paper and younger than the dinosaurs, a storm that wraps the whole planet once a generation, and two moons that matter more than the rest, one with rivers and lakes under an orange sky, the other throwing its ocean into space. **Uranus** is the world on its side: a planet found by accident by a musician in Bath, forty two years of daylight at each pole, and the mission that has been recommended and never funded. **Neptune** is the one found on paper before anyone saw it: the fastest winds in the solar system, a great dark spot that came and went, and Triton, the one large moon that goes round backwards. **Pluto** is the far country: found by accident, demoted, and then found to be one of the most interesting places we have ever looked at, with a heart-shaped glacier that moves and an ocean under the ice. Every chapter has a cinematic still, and a script that scrolls itself as the voice reads.
 
 Offline-first PWA. Also ships as an Android APK.
 
@@ -34,7 +34,7 @@ bundler together, so a type error fails the build rather than slipping through.
 
 ### Features
 
-- Seventy voiced chapters across seven series, each with its own artwork and narrator
+- A hundred voiced chapters across ten series, each with its own artwork and narrator
 - Self-scrolling script that follows the narration
 - Floating mini player that keeps playing while you browse
 - Resume where you stopped, across refreshes
@@ -50,5 +50,5 @@ React 18 · TypeScript · Vite · Tailwind CSS v4 · Capacitor (Android)
 Push a `v*` tag and GitHub Actions builds, signs and publishes the APK. To build locally, see [docs/ANDROID.md](docs/ANDROID.md).
 
 <div align="center">
-<sub>Calm audio, ambient documentary, sleep player, space podcast, Sun documentary, Mercury documentary, Mars documentary, Jupiter documentary, Saturn documentary, deep space audio, night listening</sub>
+<sub>Calm audio, ambient documentary, sleep player, space podcast, Sun documentary, Mercury documentary, Mars documentary, Jupiter documentary, Saturn documentary, Uranus documentary, Neptune documentary, Pluto documentary, deep space audio, night listening</sub>
 </div>

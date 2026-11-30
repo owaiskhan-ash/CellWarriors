@@ -10,7 +10,13 @@ import { MERCURY_CHAPTERS } from "@/data/mercury";
 import { MARS_CHAPTERS } from "@/data/mars";
 import { JUPITER_CHAPTERS } from "@/data/jupiter";
 import { SATURN_CHAPTERS } from "@/data/saturn";
+import { URANUS_CHAPTERS } from "@/data/uranus";
+import { NEPTUNE_CHAPTERS } from "@/data/neptune";
+import { PLUTO_CHAPTERS } from "@/data/pluto";
 import { SATURN_AUDIO } from "@/lib/space/saturn-timings";
+import { URANUS_AUDIO } from "@/lib/space/uranus-timings";
+import { NEPTUNE_AUDIO } from "@/lib/space/neptune-timings";
+import { PLUTO_AUDIO } from "@/lib/space/pluto-timings";
 import { CHAPTER_AUDIO } from "@/lib/space/timings";
 import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
@@ -201,6 +207,69 @@ export const SERIES_LIST: SeriesMeta[] = [
     audioId: (n: number) => `saturn-${n}`,
     track: (n: number) => `/space/chapters/saturn-${n}.mp3`,
     still: (n: number) => `/space/saturn-ch${n}.jpg`,
+  },
+  {
+    id: "uranus",
+    ordinal: "Eight",
+    title: "Uranus",
+    subtitle: "The world on its side",
+    blurb:
+      "Ten chapters on the quietest of the giants: a planet found by accident by a musician in Bath, a world knocked onto its side so that each pole spends forty two years in the light, thirteen charcoal rings, a moon with a twenty kilometre cliff, and the mission that has been recommended and never funded. One visitor in all of human history, and that was forty years ago.",
+    cover: "/space/uranus.jpg",
+    backdrop: "/space/uranus-sky.jpg",
+    backdropMobile: "/space/uranus-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#a9e4e0",
+    chapterList: URANUS_CHAPTERS,
+    audio: URANUS_AUDIO,
+    audioId: (n: number) => `uranus-${n}`,
+    track: (n: number) => `/space/chapters/uranus-${n}.mp3`,
+    still: (n: number) => `/space/uranus-ch${n}.jpg`,
+  },
+  {
+    id: "neptune",
+    ordinal: "Nine",
+    title: "Neptune",
+    subtitle: "Found on paper",
+    blurb:
+      "Ten chapters on the furthest planet: the only world in the solar system discovered with mathematics before anyone saw it, winds at two thousand kilometres an hour on almost no sunlight, a great dark spot that came and went, and Triton, the one large moon in the solar system that goes round backwards and is falling slowly toward its planet. Visited once, and never again.",
+    cover: "/space/neptune.jpg",
+    backdrop: "/space/neptune-sky.jpg",
+    backdropMobile: "/space/neptune-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#8fa8f0",
+    chapterList: NEPTUNE_CHAPTERS,
+    audio: NEPTUNE_AUDIO,
+    audioId: (n: number) => `neptune-${n}`,
+    track: (n: number) => `/space/chapters/neptune-${n}.mp3`,
+    still: (n: number) => `/space/neptune-ch${n}.jpg`,
+  },
+  {
+    id: "pluto",
+    ordinal: "Ten",
+    title: "Pluto",
+    subtitle: "The far country",
+    blurb:
+      "Ten chapters on the world at the edge: found by accident in nineteen thirty, demoted in two thousand and six, and then found to be one of the most interesting places in the solar system. A heart-shaped glacier that moves, mountains of water ice, an ocean under the ice, and a moon so large the two circle each other. What New Horizons saw, and the liquid nitrogen still arriving from below this year.",
+    cover: "/space/pluto.jpg",
+    backdrop: "/space/pluto-sky.jpg",
+    backdropMobile: "/space/pluto-sky-mobile.jpg",
+    chapters: 10,
+    voiced: 10,
+    locked: false,
+    coming: "",
+    accent: "#d8a2b8",
+    chapterList: PLUTO_CHAPTERS,
+    audio: PLUTO_AUDIO,
+    audioId: (n: number) => `pluto-${n}`,
+    track: (n: number) => `/space/chapters/pluto-${n}.mp3`,
+    still: (n: number) => `/space/pluto-ch${n}.jpg`,
   },
 ];
 
