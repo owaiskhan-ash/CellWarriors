@@ -14,6 +14,7 @@ import { EARTH_AUDIO } from "@/lib/space/earth-timings";
 import { VENUS_AUDIO } from "@/lib/space/venus-timings";
 import { MERCURY_AUDIO } from "@/lib/space/mercury-timings";
 import { MARS_AUDIO } from "@/lib/space/mars-timings";
+import { JUPITER_AUDIO } from "@/lib/space/jupiter-timings";
 
 export interface SeriesMeta {
   /** stable key, also used for storage and routes */
@@ -168,12 +169,12 @@ export const SERIES_LIST: SeriesMeta[] = [
     backdrop: "/space/jupiter-sky.jpg",
     backdropMobile: "/space/jupiter-sky-mobile.jpg",
     chapters: 10,
-    voiced: 0,
-    locked: true,
-    coming: "Coming soon",
+    voiced: 10,
+    locked: false,
+    coming: "",
     accent: "#e0b184",
     chapterList: JUPITER_CHAPTERS,
-    audio: {},
+    audio: JUPITER_AUDIO,
     audioId: (n: number) => `jupiter-${n}`,
     track: (n: number) => `/space/chapters/jupiter-${n}.mp3`,
     still: (n: number) => `/space/jupiter-ch${n}.jpg`,
